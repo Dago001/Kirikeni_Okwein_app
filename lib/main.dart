@@ -11,6 +11,8 @@ import 'services/audio_service.dart';
 import 'services/cloud.dart';
 import 'services/content_editor.dart';
 import 'services/reminder_service.dart';
+import 'services/remote_content_service.dart';
+import 'services/subscription_service.dart';
 import 'services/sync_service.dart';
 
 Future<void> main() async {
@@ -19,8 +21,10 @@ Future<void> main() async {
   final state = AppState(prefs);
   await Cloud.init(shareUsage: state.shareUsage);
   final content = await ContentRepository.load();
+  final remoteContent = RemoteContentService(content, prefs)..start();
   final editor = ContentEditor(content, prefs)..start();
   final sync = SyncService(state)..start();
+  final subscriptions = SubscriptionService(state, sync)..start();
   final reminders = ReminderService();
   // Re-arm the reminder on each launch so it follows time-zone changes and app updates.
   if (state.reminderEnabled) reminders.schedule(state.reminderHour, state.reminderMinute).catchError((_) {});
@@ -30,7 +34,9 @@ Future<void> main() async {
     content: content,
     audio: AudioService(),
     editor: editor,
+    remoteContent: remoteContent,
     sync: sync,
+    subscriptions: subscriptions,
     reminders: reminders,
   ));
 }
@@ -40,7 +46,9 @@ class KirikeniApp extends StatefulWidget {
   final ContentRepository content;
   final AudioService audio;
   final ContentEditor? editor;
+  final RemoteContentService? remoteContent;
   final SyncService? sync;
+  final SubscriptionService? subscriptions;
   final ReminderService? reminders;
   const KirikeniApp({
     super.key,
@@ -48,7 +56,9 @@ class KirikeniApp extends StatefulWidget {
     required this.content,
     required this.audio,
     this.editor,
+    this.remoteContent,
     this.sync,
+    this.subscriptions,
     this.reminders,
   });
 
@@ -59,7 +69,9 @@ class KirikeniApp extends StatefulWidget {
 class _KirikeniAppState extends State<KirikeniApp> {
   // Tests and offline builds get working local-only services.
   late final ContentEditor _editor = widget.editor ?? ContentEditor(widget.content);
+  late final RemoteContentService _remoteContent = widget.remoteContent ?? RemoteContentService(widget.content);
   late final SyncService _sync = widget.sync ?? SyncService(widget.state);
+  late final SubscriptionService _subscriptions = widget.subscriptions ?? SubscriptionService(widget.state, _sync);
   late final ReminderService _reminders = widget.reminders ?? ReminderService();
 
   @override
@@ -91,7 +103,9 @@ class _KirikeniAppState extends State<KirikeniApp> {
         Provider<AudioService>.value(value: widget.audio),
         ChangeNotifierProvider<AppState>.value(value: widget.state),
         ChangeNotifierProvider<ContentEditor>.value(value: _editor),
+        ChangeNotifierProvider<RemoteContentService>.value(value: _remoteContent),
         ChangeNotifierProvider<SyncService>.value(value: _sync),
+        ChangeNotifierProvider<SubscriptionService>.value(value: _subscriptions),
         Provider<ReminderService>.value(value: _reminders),
       ],
       child: Consumer<AppState>(

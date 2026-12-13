@@ -119,6 +119,7 @@ class _LessonCard extends StatelessWidget {
     final content = context.watch<ContentRepository>();
     final items = content.itemsFor(lesson.itemIds);
     final complete = state.completedLessons.contains(lesson.id);
+    final locked = !state.canAccessLesson(lesson);
     final preview = items.take(4).map((i) => i.glyph ?? i.english).join(', ');
     return Card(
       margin: const EdgeInsets.only(bottom: 10),
@@ -129,21 +130,43 @@ class _LessonCard extends StatelessWidget {
           child: Row(children: [
             CircleAvatar(
               radius: 22,
-              backgroundColor: complete ? AppTheme.success : topic.color.withValues(alpha: .14),
+              backgroundColor: complete
+                  ? AppTheme.success
+                  : locked
+                      ? context.colors.surfaceContainerHighest
+                      : topic.color.withValues(alpha: .14),
               child: complete
                   ? const Icon(Icons.check_rounded, color: Colors.white)
-                  : Text('${lesson.index + 1}', style: TextStyle(color: topic.color, fontWeight: FontWeight.w900)),
+                  : locked
+                      ? Icon(Icons.lock_outline_rounded, color: context.colors.onSurfaceVariant, size: 20)
+                      : Text('${lesson.index + 1}', style: TextStyle(color: topic.color, fontWeight: FontWeight.w900)),
             ),
             const SizedBox(width: 14),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(lesson.title, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15)),
+                Row(children: [
+                  Flexible(child: Text(lesson.title, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15))),
+                  if (!state.isSubscribed && state.isLessonFree(lesson)) ...[
+                    const SizedBox(width: 8),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                      decoration: BoxDecoration(color: AppTheme.success.withValues(alpha: .14), borderRadius: BorderRadius.circular(10)),
+                      child: const Text('FREE', style: TextStyle(color: AppTheme.success, fontWeight: FontWeight.w800, fontSize: 10)),
+                    ),
+                  ],
+                ]),
                 const SizedBox(height: 2),
-                Text('$preview${items.length > 4 ? '…' : ''}',
-                    maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: context.colors.onSurfaceVariant)),
+                Text(
+                  locked ? 'Subscribe to unlock · $preview${items.length > 4 ? '…' : ''}' : '$preview${items.length > 4 ? '…' : ''}',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(color: context.colors.onSurfaceVariant),
+                ),
               ]),
             ),
-            if (complete)
+            if (locked)
+              Icon(Icons.lock_rounded, color: context.colors.primary)
+            else if (complete)
               IconButton(
                 tooltip: 'Quiz this lesson',
                 icon: const Icon(Icons.quiz_outlined),

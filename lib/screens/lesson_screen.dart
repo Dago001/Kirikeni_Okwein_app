@@ -158,15 +158,26 @@ class _LessonScreenState extends State<LessonScreen> {
         label: const Text('Check what you learned'),
       ),
       const SizedBox(height: 10),
-      if (next != null)
-        OutlinedButton.icon(
-          onPressed: () {
-            Navigator.pop(context);
-            openLesson(context, next);
-          },
-          icon: const Icon(Icons.skip_next_rounded),
-          label: Text(next.topicId == _topic.id ? 'Next lesson' : 'Next: ${content.topic(next.topicId)!.title}'),
-        ),
+      if (next != null) ...[
+        Builder(builder: (context) {
+          final locked = !context.watch<AppState>().canAccessLesson(next);
+          return OutlinedButton.icon(
+            onPressed: () {
+              final nav = Navigator.of(context);
+              nav.pop();
+              openLesson(nav.context, next);
+            },
+            icon: Icon(locked ? Icons.lock_outline_rounded : Icons.skip_next_rounded),
+            label: Text(
+              locked
+                  ? 'Unlock ${next.title}'
+                  : next.topicId == _topic.id
+                      ? 'Next lesson'
+                      : 'Next: ${content.topic(next.topicId)!.title}',
+            ),
+          );
+        }),
+      ],
       const SizedBox(height: 10),
       TextButton(onPressed: () => Navigator.pop(context), child: const Text('Done')),
       const SizedBox(height: 24),

@@ -99,15 +99,45 @@ class ItemOverride {
       );
 }
 
-/// A lesson from the Wakirike Development Coalition YouTube course.
+/// A video lesson — either from the WDC YouTube course or directly uploaded via the Admin CMS.
 class VideoLesson {
   final String id;
   final String title;
   final String? topicId;
-  const VideoLesson({required this.id, required this.title, this.topicId});
+  final String? videoUrl;
+  final String? thumbnailUrl;
+  final String description;
+  final bool isUploaded;
 
-  Uri get url => Uri.parse('https://www.youtube.com/watch?v=$id');
-  String get thumbnail => 'https://img.youtube.com/vi/$id/hqdefault.jpg';
+  const VideoLesson({
+    required this.id,
+    required this.title,
+    this.topicId,
+    this.videoUrl,
+    this.thumbnailUrl,
+    this.description = '',
+    this.isUploaded = false,
+  });
+
+  Uri get url => videoUrl != null && videoUrl!.isNotEmpty
+      ? Uri.parse(videoUrl!)
+      : Uri.parse('https://www.youtube.com/watch?v=$id');
+
+  String get thumbnail => thumbnailUrl != null && thumbnailUrl!.isNotEmpty
+      ? thumbnailUrl!
+      : isUploaded
+          ? ''
+          : 'https://img.youtube.com/vi/$id/hqdefault.jpg';
+
+  factory VideoLesson.fromJson(Map<String, dynamic> j) => VideoLesson(
+        id: j['id'] as String,
+        title: j['title'] as String,
+        topicId: j['topic'] as String?,
+        videoUrl: j['videoUrl'] as String?,
+        thumbnailUrl: j['thumbnail'] as String?,
+        description: (j['description'] as String?) ?? '',
+        isUploaded: j['isUploaded'] as bool? ?? (j['videoUrl'] != null && (j['videoUrl'] as String).isNotEmpty),
+      );
 }
 
 class Lesson {

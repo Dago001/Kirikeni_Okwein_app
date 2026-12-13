@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../core/app_theme.dart';
 import '../data/app_state.dart';
 import '../data/content_repository.dart';
+import 'auth_screen.dart';
 
 class OnboardingScreen extends StatefulWidget {
   const OnboardingScreen({super.key});
@@ -72,19 +73,36 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           ),
           Padding(
             padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
-            child: Row(children: [
-              if (_page > 0)
+            child: Column(mainAxisSize: MainAxisSize.min, children: [
+              Row(children: [
+                if (_page > 0)
+                  TextButton(
+                    onPressed: () => _pages.previousPage(duration: const Duration(milliseconds: 300), curve: Curves.easeOutCubic),
+                    child: const Text('Back'),
+                  ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: FilledButton(
+                    onPressed: _next,
+                    child: Text(_page == 0 ? 'Get started' : _page == 1 ? 'Continue' : 'Start learning'),
+                  ),
+                ),
+              ]),
+              if (_page == 0) ...[
+                const SizedBox(height: 6),
                 TextButton(
-                  onPressed: () => _pages.previousPage(duration: const Duration(milliseconds: 300), curve: Curves.easeOutCubic),
-                  child: const Text('Back'),
+                  onPressed: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => const AuthScreen(
+                        completeOnboardingOnSuccess: true,
+                        reason: 'Sign in with your email to restore your lessons, progress, and subscription on this device.',
+                      ),
+                    ),
+                  ),
+                  child: const Text('Already have an account? Sign in'),
                 ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: FilledButton(
-                  onPressed: _next,
-                  child: Text(_page == 0 ? 'Get started' : _page == 1 ? 'Continue' : 'Start learning'),
-                ),
-              ),
+              ],
             ]),
           ),
         ]),

@@ -8,6 +8,7 @@ import '../services/reminder_service.dart';
 import 'about_screen.dart';
 import 'backup_screen.dart';
 import 'content_editor_screen.dart';
+import 'subscription_screen.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
@@ -91,6 +92,18 @@ class SettingsScreen extends StatelessWidget {
             subtitle: const Text('In Listen & repeat, hear yourself after the native speaker'),
             value: s.recordVoice,
             onChanged: s.setRecordVoice,
+          ),
+        ]),
+        _Section('Subscription', [
+          ListTile(
+            leading: Icon(
+              s.isSubscribed ? Icons.workspace_premium_rounded : Icons.credit_card_rounded,
+              color: s.isSubscribed ? AppTheme.success : context.colors.primary,
+            ),
+            title: Text(s.isSubscribed ? s.subscription.plan.label : 'Free plan'),
+            subtitle: Text(s.isSubscribed ? 'Full access to all lessons' : 'Lesson 1 of every topic free · Upgrade monthly or annually'),
+            trailing: const Icon(Icons.chevron_right_rounded),
+            onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const SubscriptionScreen())),
           ),
         ]),
         _Section('Backup & sync', [

@@ -1,0 +1,414 @@
+import http from 'node:http';
+import fs from 'node:fs';
+import path from 'node:path';
+import crypto from 'node:crypto';
+import { fileURLToPath } from 'node:url';
+
+import { ContentStore } from './storage.js';
+import { parseMultipart } from './multipart.js';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const DEFAULT_ROOT = path.resolve(__dirname, '..');
+
+const MIME_BY_EXT = {
+  '.mp4': 'video/mp4',
+  '.webm': 'video/webm',
+  '.mov': 'video/quicktime',
+  '.m4v': 'video/x-m4v',
+  '.mp3': 'audio/mpeg',
+  '.m4a': 'audio/mp4',
+  '.wav': 'audio/wav',
+  '.ogg': 'audio/ogg',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.png': 'image/png',
+  '.webp': 'image/webp',
+  '.gif': 'image/gif',
+  '.html': 'text/html; charset=utf-8',
+  '.json': 'application/json; charset=utf-8',
+};
+
+export function createBackendServer(options = {}) {
+  const rootDir = options.rootDir || DEFAULT_ROOT;
+  const adminKey = options.adminKey || process.env.ADMIN_API_KEY || 'kirikeni-admin-dev';
+  const paystackSecret = options.paystackSecret || process.env.PAYSTACK_SECRET_KEY || '';
+  const stripeWebhookSecret = options.stripeWebhookSecret || process.env.STRIPE_WEBHOOK_SECRET || '';
+  const revenuecatSecret = options.revenuecatSecret || process.env.REVENUECAT_WEBHOOK_SECRET || '';
+  const maxUploadBytes = options.maxUploadBytes || 250 * 1024 * 1024; // 250 MB
+  const store = new ContentStore(rootDir);
+  const adminHtmlPath = path.join(DEFAULT_ROOT, 'public', 'admin.html');
+
+  const server = http.createServer(async (req, res) => {
+    try {
+      setCors(res);
+      if (req.method === 'OPTIONS') {
+        res.writeHead(204);
+        res.end();
+        return;
+      }
+
+      const host = req.headers.host || 'localhost:8787';
+      const proto = req.headers['x-forwarded-proto'] || 'http';
+      const baseUrl = `${proto}://${host}`;
+      const url = new URL(req.url || '/', baseUrl);
+      const pathname = url.pathname;
+
+      // ---- Admin CMS Web UI -------------------------------------------
+      if (req.method === 'GET' && (pathname === '/' || pathname === '/admin')) {
+        const html = fs.readFileSync(adminHtmlPath, 'utf8');
+        res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+        res.end(html);
+        return;
+      }
+
+      // ---- Uploaded Media Streaming (supports HTTP 206 Range for video) --
+      if (req.method === 'GET' && pathname.startsWith('/uploads/')) {
+        serveMediaFile(store, pathname, req, res);
+        return;
+      }
+
+      // ---- Public Health & Content Feed -------------------------------
+      if (req.method === 'GET' && pathname === '/api/health') {
+        sendJson(res, 200, {
+          ok: true,
+          service: 'kirikeni-okwein-backend',
+          counts: {
+            topics: store.db.topics.length,
+            lessons: store.db.lessons.length,
+            items: store.db.items.length,
+            videos: store.db.videos.length,
+          },
+          updatedAt: store.db.updatedAt,
+        });
+        return;
+      }
+
+      if (req.method === 'GET' && pathname === '/api/content') {
+        sendJson(res, 200, store.exportPublicFeed(baseUrl));
+        return;
+      }
+
+      // ---- Billing & Subscription Endpoints ---------------------------
+      if (req.method === 'GET' && pathname.startsWith('/api/billing/subscription/')) {
+        const uid = decodeURIComponent(pathname.slice('/api/billing/subscription/'.length));
+        sendJson(res, 200, store.getSubscription(uid));
+        return;
+      }
+
+      if (req.method === 'GET' && pathname === '/api/billing/createCheckout') {
+        const provider = url.searchParams.get('provider') || 'paystack';
+        const plan = url.searchParams.get('plan') || 'annual';
+        const uid = url.searchParams.get('uid') || '';
+        const email = url.searchParams.get('email') || '';
+        const returnUrl = url.searchParams.get('returnUrl') || 'https://okwein.wakirike.org/?checkout=success';
+        if (!uid) {
+          sendJson(res, 400, { error: 'uid is required' });
+          return;
+        }
+        sendJson(res, 200, {
+          provider,
+          plan,
+          uid,
+          email,
+          returnUrl,
+          configured: Boolean(provider === 'paystack' ? paystackSecret : stripeWebhookSecret),
+          message:
+            'Attach PAYSTACK_SECRET_KEY or STRIPE_SECRET_KEY in backend environment variables to redirect directly to hosted checkout.',
+        });
+        return;
+      }
+
+      if (req.method === 'POST' && pathname === '/api/billing/webhooks/paystack') {
+        const raw = await readBody(req, 2 * 1024 * 1024);
+        if (paystackSecret) {
+          const sig = String(req.headers['x-paystack-signature'] || '');
+          const expected = crypto.createHmac('sha512', paystackSecret).update(raw).digest('hex');
+          if (sig !== expected) {
+            sendJson(res, 401, { error: 'Invalid Paystack signature' });
+            return;
+          }
+        }
+        const payload = JSON.parse(raw.toString('utf8'));
+        const event = payload.event;
+        const data = payload.data || {};
+        const uid = data.metadata?.uid;
+        const plan = data.metadata?.plan === 'annual' ? 'annual' : 'monthly';
+        if (uid && (event === 'charge.success' || event === 'subscription.create')) {
+          const days = plan === 'annual' ? 365 : 30;
+          store.setSubscription(uid, {
+            plan,
+            active: true,
+            expiresAt: Date.now() + days * 86400_000,
+            provider: 'paystack',
+            willRenew: true,
+          });
+        } else if (uid && event === 'subscription.disable') {
+          const existing = store.getSubscription(uid);
+          store.setSubscription(uid, { ...existing, willRenew: false });
+        }
+        sendJson(res, 200, { received: true });
+        return;
+      }
+
+      if (req.method === 'POST' && pathname === '/api/billing/webhooks/stripe') {
+        const raw = await readBody(req, 2 * 1024 * 1024);
+        const payload = JSON.parse(raw.toString('utf8'));
+        const type = payload.type;
+        const obj = payload.data?.object || {};
+        const uid = obj.client_reference_id || obj.metadata?.uid;
+        const plan = obj.metadata?.plan === 'annual' ? 'annual' : 'monthly';
+        if (uid && (type === 'checkout.session.completed' || type === 'invoice.paid')) {
+          const days = plan === 'annual' ? 365 : 30;
+          store.setSubscription(uid, {
+            plan,
+            active: true,
+            expiresAt: Date.now() + days * 86400_000,
+            provider: 'stripe',
+            willRenew: true,
+          });
+        } else if (uid && type === 'customer.subscription.deleted') {
+          store.setSubscription(uid, {
+            plan: 'free',
+            active: false,
+            expiresAt: Date.now(),
+            provider: 'stripe',
+            willRenew: false,
+          });
+        }
+        sendJson(res, 200, { received: true });
+        return;
+      }
+
+      if (req.method === 'POST' && pathname === '/api/billing/webhooks/revenuecat') {
+        if (revenuecatSecret && req.headers.authorization !== `Bearer ${revenuecatSecret}`) {
+          sendJson(res, 401, { error: 'Unauthorized RevenueCat webhook' });
+          return;
+        }
+        const raw = await readBody(req, 2 * 1024 * 1024);
+        const payload = JSON.parse(raw.toString('utf8'));
+        const ev = payload.event || {};
+        const uid = ev.app_user_id;
+        const productId = String(ev.product_id || '');
+        const plan = productId.includes('annual') ? 'annual' : 'monthly';
+        const provider = ev.store === 'APP_STORE' ? 'app_store' : 'google_play';
+        if (uid) {
+          if (['INITIAL_PURCHASE', 'RENEWAL', 'UNCANCELLATION'].includes(ev.type)) {
+            store.setSubscription(uid, {
+              plan,
+              active: true,
+              expiresAt: ev.expiration_at_ms || Date.now() + (plan === 'annual' ? 365 : 30) * 86400_000,
+              provider,
+              willRenew: true,
+            });
+          } else if (ev.type === 'EXPIRATION') {
+            store.setSubscription(uid, {
+              plan: 'free',
+              active: false,
+              expiresAt: ev.expiration_at_ms || Date.now(),
+              provider,
+              willRenew: false,
+            });
+          }
+        }
+        sendJson(res, 200, { received: true });
+        return;
+      }
+
+      // ---- Admin CMS Protected Endpoints ------------------------------
+      if (pathname.startsWith('/api/admin/')) {
+        if (!isAdminAuthorized(req, adminKey)) {
+          sendJson(res, 401, { error: 'Unauthorized. Provide X-Admin-Key header or Bearer token.' });
+          return;
+        }
+
+        if (req.method === 'POST' && pathname === '/api/admin/upload') {
+          const raw = await readBody(req, maxUploadBytes);
+          const { fields, files } = parseMultipart(raw, req.headers['content-type']);
+          const file = files[0];
+          if (!file || file.buffer.length === 0) {
+            sendJson(res, 400, { error: 'No file uploaded' });
+            return;
+          }
+          const kind = detectMediaKind(fields.kind, file.mimeType, file.filename);
+          const saved = store.saveMedia(kind, file.filename, file.buffer);
+          sendJson(res, 201, {
+            kind,
+            filename: saved.filename,
+            path: saved.relPath,
+            url: `${baseUrl}${saved.relPath}`,
+            mimeType: file.mimeType,
+            sizeBytes: saved.sizeBytes,
+          });
+          return;
+        }
+
+        if (req.method === 'POST' && pathname === '/api/admin/topics') {
+          const body = await readJson(req);
+          if (!body.title) {
+            sendJson(res, 400, { error: 'title is required' });
+            return;
+          }
+          sendJson(res, 201, store.addTopic(body));
+          return;
+        }
+
+        if (req.method === 'DELETE' && pathname.startsWith('/api/admin/topics/')) {
+          const id = decodeURIComponent(pathname.slice('/api/admin/topics/'.length));
+          const deleted = store.deleteTopic(id);
+          sendJson(res, deleted ? 200 : 404, { deleted, id });
+          return;
+        }
+
+        if (req.method === 'POST' && pathname === '/api/admin/lessons') {
+          const body = await readJson(req);
+          const created = store.addLesson(body);
+          sendJson(res, 201, created);
+          return;
+        }
+
+        if (req.method === 'DELETE' && pathname.startsWith('/api/admin/lessons/')) {
+          const id = decodeURIComponent(pathname.slice('/api/admin/lessons/'.length));
+          const deleted = store.deleteLesson(id);
+          sendJson(res, deleted ? 200 : 404, { deleted, id });
+          return;
+        }
+
+        if (req.method === 'POST' && pathname === '/api/admin/videos') {
+          const body = await readJson(req);
+          const created = store.addVideo(body);
+          sendJson(res, 201, created);
+          return;
+        }
+
+        if (req.method === 'DELETE' && pathname.startsWith('/api/admin/videos/')) {
+          const id = decodeURIComponent(pathname.slice('/api/admin/videos/'.length));
+          const deleted = store.deleteVideo(id);
+          sendJson(res, deleted ? 200 : 404, { deleted, id });
+          return;
+        }
+      }
+
+      sendJson(res, 404, { error: `Not found: ${req.method} ${pathname}` });
+    } catch (err) {
+      const status = err.statusCode || 500;
+      sendJson(res, status, { error: err.message || 'Internal server error' });
+    }
+  });
+
+  return { server, store };
+}
+
+function setCors(res) {
+  res.setHeader('Access-Control-Allow-Origin', '*');
+  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, DELETE, OPTIONS');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization, X-Admin-Key');
+}
+
+function isAdminAuthorized(req, adminKey) {
+  const headerKey = req.headers['x-admin-key'];
+  const bearer = String(req.headers.authorization || '').replace(/^Bearer\s+/i, '');
+  return headerKey === adminKey || bearer === adminKey;
+}
+
+function detectMediaKind(explicitKind, mimeType, filename) {
+  if (['video', 'audio', 'image'].includes(explicitKind)) return explicitKind;
+  if (mimeType.startsWith('video/')) return 'video';
+  if (mimeType.startsWith('audio/')) return 'audio';
+  if (mimeType.startsWith('image/')) return 'image';
+  const ext = path.extname(filename || '').toLowerCase();
+  if (['.mp4', '.webm', '.mov', '.m4v'].includes(ext)) return 'video';
+  if (['.mp3', '.m4a', '.wav', '.ogg'].includes(ext)) return 'audio';
+  return 'image';
+}
+
+function serveMediaFile(store, pathname, req, res) {
+  const fullPath = store.resolveUploadPath(pathname);
+  if (!fullPath || !fs.existsSync(fullPath)) {
+    sendJson(res, 404, { error: 'Media file not found' });
+    return;
+  }
+  const stat = fs.statSync(fullPath);
+  const ext = path.extname(fullPath).toLowerCase();
+  const contentType = MIME_BY_EXT[ext] || 'application/octet-stream';
+  const range = req.headers.range;
+
+  if (range) {
+    const match = /bytes=(\d*)-(\d*)/.exec(range);
+    const start = match && match[1] ? parseInt(match[1], 10) : 0;
+    const end = match && match[2] ? Math.min(parseInt(match[2], 10), stat.size - 1) : stat.size - 1;
+    if (start >= stat.size || start > end) {
+      res.writeHead(416, { 'Content-Range': `bytes */${stat.size}` });
+      res.end();
+      return;
+    }
+    res.writeHead(206, {
+      'Content-Range': `bytes ${start}-${end}/${stat.size}`,
+      'Accept-Ranges': 'bytes',
+      'Content-Length': end - start + 1,
+      'Content-Type': contentType,
+      'Cache-Control': 'public, max-age=86400',
+    });
+    fs.createReadStream(fullPath, { start, end }).pipe(res);
+    return;
+  }
+
+  res.writeHead(200, {
+    'Content-Length': stat.size,
+    'Content-Type': contentType,
+    'Accept-Ranges': 'bytes',
+    'Cache-Control': 'public, max-age=86400',
+  });
+  fs.createReadStream(fullPath).pipe(res);
+}
+
+function readBody(req, maxBytes) {
+  return new Promise((resolve, reject) => {
+    const chunks = [];
+    let total = 0;
+    req.on('data', (chunk) => {
+      total += chunk.length;
+      if (total > maxBytes) {
+        const err = new Error('Upload exceeds size limit');
+        err.statusCode = 413;
+        reject(err);
+        req.destroy();
+        return;
+      }
+      chunks.push(chunk);
+    });
+    req.on('end', () => resolve(Buffer.concat(chunks)));
+    req.on('error', reject);
+  });
+}
+
+async function readJson(req) {
+  const raw = await readBody(req, 5 * 1024 * 1024);
+  if (!raw.length) return {};
+  try {
+    return JSON.parse(raw.toString('utf8'));
+  } catch {
+    const err = new Error('Invalid JSON body');
+    err.statusCode = 400;
+    throw err;
+  }
+}
+
+function sendJson(res, status, data) {
+  const body = JSON.stringify(data);
+  res.writeHead(status, {
+    'Content-Type': 'application/json; charset=utf-8',
+    'Content-Length': Buffer.byteLength(body),
+  });
+  res.end(body);
+}
+
+// Start server directly when run via `node src/server.js`
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  const port = Number(process.env.PORT || 8787);
+  const { server } = createBackendServer();
+  server.listen(port, () => {
+    console.log(`Kirikeni Okwèin Backend & Admin CMS running on http://localhost:${port}`);
+    console.log(`  Admin CMS : http://localhost:${port}/admin`);
+    console.log(`  Content API: http://localhost:${port}/api/content`);
+  });
+}

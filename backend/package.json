@@ -1,0 +1,14 @@
+{
+  "name": "kirikeni-okwein-backend",
+  "version": "1.0.0",
+  "description": "Lesson, Video & Billing Backend + Admin CMS for Kirikeni Okwèin 2.0",
+  "type": "module",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test test/server.test.js"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

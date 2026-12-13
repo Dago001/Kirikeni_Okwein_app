@@ -52,19 +52,28 @@ class VideoCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final placeholder = Container(
+      color: context.colors.primary.withValues(alpha: .12),
+      child: Icon(Icons.ondemand_video_rounded, color: context.colors.primary, size: 36),
+    );
     final thumb = Stack(fit: StackFit.expand, children: [
-      Image.network(
-        video.thumbnail,
-        fit: BoxFit.cover,
-        errorBuilder: (_, __, ___) => Container(
-          color: context.colors.primary.withValues(alpha: .12),
-          child: Icon(Icons.ondemand_video_rounded, color: context.colors.primary, size: 36),
+      if (video.thumbnail.isEmpty)
+        placeholder
+      else
+        Image.network(
+          video.thumbnail,
+          fit: BoxFit.cover,
+          errorBuilder: (_, __, ___) => placeholder,
+        ),
+      Center(
+        child: CircleAvatar(
+          radius: 22,
+          backgroundColor: video.isUploaded ? context.colors.primary : const Color(0xDDFF0000),
+          child: const Icon(Icons.play_arrow_rounded, color: Colors.white, size: 30),
         ),
       ),
-      const Center(
-        child: CircleAvatar(radius: 22, backgroundColor: Color(0xDDFF0000), child: Icon(Icons.play_arrow_rounded, color: Colors.white, size: 30)),
-      ),
     ]);
+    final sourceLabel = video.isUploaded ? 'Watch uploaded video' : 'Watch on YouTube';
     return Card(
       child: InkWell(
         onTap: () => openVideo(context, video),
@@ -77,7 +86,7 @@ class VideoCard extends StatelessWidget {
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       Text(video.title, style: const TextStyle(fontWeight: FontWeight.w800), maxLines: 2, overflow: TextOverflow.ellipsis),
                       const SizedBox(height: 2),
-                      Text('Watch on YouTube', style: TextStyle(color: context.colors.onSurfaceVariant, fontSize: 12)),
+                      Text(sourceLabel, style: TextStyle(color: context.colors.onSurfaceVariant, fontSize: 12)),
                     ]),
                   ),
                 ),
@@ -91,7 +100,7 @@ class VideoCard extends StatelessWidget {
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                         Text(video.title, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15)),
                         const SizedBox(height: 2),
-                        Text(topic == null ? 'Watch on YouTube' : 'Goes with the ${topic!.title} topic',
+                        Text(topic == null ? sourceLabel : 'Goes with the ${topic!.title} topic',
                             style: TextStyle(color: context.colors.onSurfaceVariant, fontSize: 12)),
                       ]),
                     ),

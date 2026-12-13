@@ -1,0 +1,163 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import crypto from 'node:crypto';
+
+import { createBackendServer } from '../src/server.js';
+
+const ADMIN_KEY = 'test-secret-key';
+const PAYSTACK_SECRET = 'sk_test_paystack_123';
+
+let server;
+let baseUrl;
+let tmpDir;
+
+test.before(async () => {
+  tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'kirikeni-backend-test-'));
+  const created = createBackendServer({
+    rootDir: tmpDir,
+    adminKey: ADMIN_KEY,
+    paystackSecret: PAYSTACK_SECRET,
+  });
+  server = created.server;
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  const { port } = server.address();
+  baseUrl = `http://127.0.0.1:${port}`;
+});
+
+test.after(async () => {
+  await new Promise((resolve) => server.close(resolve));
+  fs.rmSync(tmpDir, { recursive: true, force: true });
+});
+
+test('GET /api/health returns ok and counts', async () => {
+  const res = await fetch(`${baseUrl}/api/health`);
+  assert.equal(res.status, 200);
+  const data = await res.json();
+  assert.equal(data.ok, true);
+  assert.equal(data.counts.videos, 0);
+});
+
+test('Admin endpoints reject missing/invalid admin key', async () => {
+  const res = await fetch(`${baseUrl}/api/admin/lessons`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ topicId: 'greetings', title: 'Unauthorized' }),
+  });
+  assert.equal(res.status, 401);
+});
+
+test('Upload video file, stream with HTTP 206 Range, and publish video lesson', async () => {
+  const fakeMp4 = Buffer.from('00000018ftypmp4200000000mp42isom_TEST_VIDEO_PAYLOAD_1234567890');
+  const fd = new FormData();
+  fd.append('kind', 'video');
+  fd.append('file', new Blob([fakeMp4], { type: 'video/mp4' }), 'lesson15.mp4');
+
+  const upRes = await fetch(`${baseUrl}/api/admin/upload`, {
+    method: 'POST',
+    headers: { 'X-Admin-Key': ADMIN_KEY },
+    body: fd,
+  });
+  assert.equal(upRes.status, 201);
+  const uploaded = await upRes.json();
+  assert.equal(uploaded.kind, 'video');
+  assert.equal(uploaded.sizeBytes, fakeMp4.length);
+
+  // Verify HTTP 206 Byte-Range streaming for mobile/web video players
+  const rangeRes = await fetch(uploaded.url, { headers: { Range: 'bytes=0-15' } });
+  assert.equal(rangeRes.status, 206);
+  assert.equal(rangeRes.headers.get('content-type'), 'video/mp4');
+  assert.equal(rangeRes.headers.get('content-range'), `bytes 0-15/${fakeMp4.length}`);
+  const chunk = Buffer.from(await rangeRes.arrayBuffer());
+  assert.deepEqual(chunk, fakeMp4.subarray(0, 16));
+
+  // Publish video lesson
+  const pubRes = await fetch(`${baseUrl}/api/admin/videos`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'X-Admin-Key': ADMIN_KEY },
+    body: JSON.stringify({
+      title: 'Lesson 15: Market Greetings',
+      topicId: 'greetings',
+      videoUrl: uploaded.path,
+      mimeType: 'video/mp4',
+      sizeBytes: uploaded.sizeBytes,
+    }),
+  });
+  assert.equal(pubRes.status, 201);
+
+  // Confirm it appears in public /api/content feed
+  const feedRes = await fetch(`${baseUrl}/api/content`);
+  const feed = await feedRes.json();
+  assert.equal(feed.videos.length, 1);
+  assert.equal(feed.videos[0].title, 'Lesson 15: Market Greetings');
+  assert.equal(feed.videos[0].isUploaded, true);
+  assert.equal(feed.videos[0].videoUrl, uploaded.url);
+});
+
+test('Upload audio & publish a new lesson into an existing topic', async () => {
+  const fakeMp3 = Buffer.from('ID3_FAKE_AUDIO_BYTES_WAKIRIKE');
+  const fd = new FormData();
+  fd.append('kind', 'audio');
+  fd.append('file', new Blob([fakeMp3], { type: 'audio/mpeg' }), 'ibi_gose.mp3');
+
+  const upRes = await fetch(`${baseUrl}/api/admin/upload`, {
+    method: 'POST',
+    headers: { 'X-Admin-Key': ADMIN_KEY },
+    body: fd,
+  });
+  assert.equal(upRes.status, 201);
+  const audio = await upRes.json();
+
+  const lessonRes = await fetch(`${baseUrl}/api/admin/lessons`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'X-Admin-Key': ADMIN_KEY },
+    body: JSON.stringify({
+      topicId: 'greetings',
+      title: 'Lesson 3: Community Greetings',
+      items: [
+        {
+          english: 'Peace to the town',
+          kirikeni: 'Ama ibi gose',
+          audio: audio.path,
+          type: 'phrase',
+        },
+      ],
+    }),
+  });
+  assert.equal(lessonRes.status, 201);
+
+  const feed = await (await fetch(`${baseUrl}/api/content`)).json();
+  assert.equal(feed.lessons.length, 1);
+  assert.equal(feed.items.length, 1);
+  assert.equal(feed.items[0].kirikeni, 'Ama ibi gose');
+  assert.equal(feed.items[0].audio, audio.url);
+});
+
+test('Paystack webhook verifies HMAC-SHA512 and activates user subscription', async () => {
+  const body = JSON.stringify({
+    event: 'charge.success',
+    data: { metadata: { uid: 'user_okrika_1', plan: 'annual' } },
+  });
+  const sig = crypto.createHmac('sha512', PAYSTACK_SECRET).update(body).digest('hex');
+
+  const badRes = await fetch(`${baseUrl}/api/billing/webhooks/paystack`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'x-paystack-signature': 'invalid' },
+    body,
+  });
+  assert.equal(badRes.status, 401);
+
+  const okRes = await fetch(`${baseUrl}/api/billing/webhooks/paystack`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'x-paystack-signature': sig },
+    body,
+  });
+  assert.equal(okRes.status, 200);
+
+  const sub = await (await fetch(`${baseUrl}/api/billing/subscription/user_okrika_1`)).json();
+  assert.equal(sub.active, true);
+  assert.equal(sub.plan, 'annual');
+  assert.equal(sub.provider, 'paystack');
+});

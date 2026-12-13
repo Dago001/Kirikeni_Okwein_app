@@ -12,6 +12,13 @@ service cloud.firestore {
     // Each learner's progress: only they can read or write it.
     match /users/{uid} {
       allow read, write: if signedIn() && request.auth.uid == uid;
+
+      // Subscription status: learners can read their own plan, but only server-side
+      // billing webhooks (Admin SDK) can write it.
+      match /subscription/{doc} {
+        allow read: if signedIn() && request.auth.uid == uid;
+        allow write: if false;
+      }
     }
 
     // Approved editors. Add a document with the editor's user ID in the Firebase

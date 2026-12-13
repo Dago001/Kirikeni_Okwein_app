@@ -56,6 +56,81 @@ class ContentRepository extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Merges dynamic topics, lessons, items, and uploaded videos fetched from the CMS backend
+  /// (`GET /api/content`) on top of the bundled offline curriculum.
+  void mergeRemoteContent(Map<String, dynamic> data) {
+    // 1. Custom topics
+    for (final raw in (data['topics'] as List? ?? const [])) {
+      final j = Map<String, dynamic>.from(raw as Map);
+      final id = j['id'] as String;
+      if (_topics.containsKey(id)) continue;
+      final topic = Topic(
+        id: id,
+        title: j['title'] as String? ?? id,
+        subtitle: j['subtitle'] as String? ?? '',
+        groupId: j['group'] as String? ?? 'everyday',
+        icon: j['icon'] as String? ?? '',
+        color: Color(int.tryParse((j['color'] as String? ?? 'FF5B3FD9').replaceFirst('#', ''), radix: 16) ?? 0xFF5B3FD9),
+        lessons: const [],
+      );
+      topics.add(topic);
+      _topics[id] = topic;
+    }
+
+    // 2. Uploaded vocabulary/phrase items
+    for (final raw in (data['items'] as List? ?? const [])) {
+      final item = LearningItem.fromJson(Map<String, dynamic>.from(raw as Map));
+      _base[item.id] = item;
+      _items[item.id] = item;
+    }
+
+    // 3. Uploaded lessons appended into their target topic
+    for (final raw in (data['lessons'] as List? ?? const [])) {
+      final j = Map<String, dynamic>.from(raw as Map);
+      final lessonId = j['id'] as String;
+      final topicId = j['topicId'] as String;
+      final existingTopic = _topics[topicId];
+      if (existingTopic == null || _lessons.containsKey(lessonId)) continue;
+      final itemIds = List<String>.from(j['items'] as List? ?? const []);
+      final newLesson = Lesson(
+        id: lessonId,
+        topicId: topicId,
+        title: j['title'] as String? ?? 'New lesson',
+        index: existingTopic.lessons.length,
+        itemIds: itemIds,
+      );
+      final updatedTopic = Topic(
+        id: existingTopic.id,
+        title: existingTopic.title,
+        subtitle: existingTopic.subtitle,
+        groupId: existingTopic.groupId,
+        icon: existingTopic.icon,
+        color: existingTopic.color,
+        lessons: [...existingTopic.lessons, newLesson],
+      );
+      final idx = topics.indexWhere((t) => t.id == topicId);
+      if (idx >= 0) topics[idx] = updatedTopic;
+      _topics[topicId] = updatedTopic;
+      _lessons[lessonId] = newLesson;
+    }
+
+    // 4. Uploaded video lessons (prepended so new uploads appear first)
+    final existingVideoIds = {for (final v in videos) v.id};
+    final incoming = <VideoLesson>[];
+    for (final raw in (data['videos'] as List? ?? const [])) {
+      final v = VideoLesson.fromJson(Map<String, dynamic>.from(raw as Map));
+      if (!existingVideoIds.contains(v.id)) {
+        incoming.add(v);
+        existingVideoIds.add(v.id);
+      }
+    }
+    if (incoming.isNotEmpty) {
+      videos.insertAll(0, incoming);
+    }
+
+    notifyListeners();
+  }
+
   /// The item as shipped in the app, before corrections.
   LearningItem? original(String id) => _base[id];
 

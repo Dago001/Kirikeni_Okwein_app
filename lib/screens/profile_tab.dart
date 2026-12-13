@@ -10,6 +10,7 @@ import '../widgets/common.dart';
 import 'about_screen.dart';
 import 'favourites_screen.dart';
 import 'settings_screen.dart';
+import 'subscription_screen.dart';
 
 class ProfileTab extends StatelessWidget {
   const ProfileTab({super.key});
@@ -93,6 +94,18 @@ class ProfileTab extends StatelessWidget {
       const SizedBox(height: 12),
       Card(
         child: Column(children: [
+          ListTile(
+            leading: Icon(
+              s.isSubscribed ? Icons.workspace_premium_rounded : Icons.lock_open_rounded,
+              color: s.isSubscribed ? AppTheme.success : context.colors.primary,
+            ),
+            title: Text(s.isSubscribed ? s.subscription.plan.label : 'Upgrade to Kirikeni Plus',
+                style: const TextStyle(fontWeight: FontWeight.w800)),
+            subtitle: Text(s.isSubscribed ? 'All 129 lessons unlocked' : 'Unlock Lessons 2+ across all 29 topics'),
+            trailing: const Icon(Icons.chevron_right_rounded),
+            onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const SubscriptionScreen())),
+          ),
+          const Divider(height: 1),
           ListTile(
             leading: const Icon(Icons.favorite_border_rounded),
             title: const Text('Favourites'),

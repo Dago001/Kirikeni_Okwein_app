@@ -22,7 +22,11 @@ class AudioService {
     playing.value = asset;
     try {
       await _voice.stop();
-      await _voice.setAsset(asset);
+      if (asset.startsWith('http://') || asset.startsWith('https://')) {
+        await _voice.setUrl(asset);
+      } else {
+        await _voice.setAsset(asset);
+      }
       await _voice.setSpeed(rate ?? speed);
       if (token != _token) return;
       // Completes when playback finishes or is stopped.

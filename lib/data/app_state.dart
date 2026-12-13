@@ -4,6 +4,8 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../models/content.dart';
+import '../models/subscription.dart';
 import '../services/cloud.dart';
 
 /// Days since the epoch in local time; the unit used for streaks and review scheduling.
@@ -54,6 +56,7 @@ class AppState extends ChangeNotifier {
   bool recordVoice = true;
   bool shareUsage = true;
   bool editorMode = false;
+  SubscriptionStatus subscription = SubscriptionStatus.free;
 
   // Progress
   int xp = 0;
@@ -94,6 +97,13 @@ class AppState extends ChangeNotifier {
 
   bool isLearned(String itemId) => progress.containsKey(itemId);
   bool isFavourite(String itemId) => favourites.contains(itemId);
+
+  /// True when the learner has an active Monthly or Annual subscription.
+  bool get isSubscribed => subscription.isEntitled;
+
+  /// Lesson 1 of every topic is free; Lesson 2+ requires an active subscription.
+  bool isLessonFree(Lesson lesson) => lesson.index == 0;
+  bool canAccessLesson(Lesson lesson) => isLessonFree(lesson) || isSubscribed;
 
   double lessonsDone(Iterable<String> lessonIds) {
     final ids = lessonIds.toList();
@@ -192,6 +202,7 @@ class AppState extends ChangeNotifier {
   void setRecordVoice(bool v) => _set(() => recordVoice = v);
   void setEditorMode(bool v) => _set(() => editorMode = v);
   void setShareUsage(bool v) => _set(() => shareUsage = v);
+  void setSubscription(SubscriptionStatus status) => _set(() => subscription = status);
   void setReminder({required bool enabled, int? hour, int? minute}) => _set(() {
         reminderEnabled = enabled;
         reminderHour = hour ?? reminderHour;
@@ -232,6 +243,7 @@ class AppState extends ChangeNotifier {
         'recordVoice': recordVoice,
         'shareUsage': shareUsage,
         'editorMode': editorMode,
+        'subscription': subscription.toJson(),
         ...progressJson(),
       };
 
@@ -270,6 +282,9 @@ class AppState extends ChangeNotifier {
       recordVoice = j['recordVoice'] as bool? ?? true;
       shareUsage = j['shareUsage'] as bool? ?? true;
       editorMode = j['editorMode'] as bool? ?? false;
+      if (j['subscription'] is Map) {
+        subscription = SubscriptionStatus.fromJson(Map<String, dynamic>.from(j['subscription'] as Map));
+      }
       autoplay = j['autoplay'] as bool? ?? true;
       soundEffects = j['sfx'] as bool? ?? true;
       playbackSpeed = (j['speed'] as num?)?.toDouble() ?? 1.0;

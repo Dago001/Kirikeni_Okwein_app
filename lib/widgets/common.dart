@@ -20,6 +20,9 @@ class MediaImage extends StatelessWidget {
       child: Icon(fallbackIcon, color: fallbackColor ?? context.colors.primary, size: 28),
     );
     if (asset.isEmpty) return placeholder;
+    if (asset.startsWith('http://') || asset.startsWith('https://')) {
+      return Image.network(asset, fit: fit, errorBuilder: (_, __, ___) => placeholder, gaplessPlayback: true);
+    }
     return Image.asset(asset, fit: fit, errorBuilder: (_, __, ___) => placeholder, gaplessPlayback: true);
   }
 }

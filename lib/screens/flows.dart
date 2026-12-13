@@ -9,31 +9,49 @@ import '../services/quiz_engine.dart';
 import 'lesson_screen.dart';
 import 'quiz_screen.dart';
 import 'repeat_screen.dart';
+import 'subscription_screen.dart';
 import 'topic_screen.dart';
 
 /// The lesson the learner should do next: the unfinished one they started,
-/// otherwise the first unfinished lesson after it, otherwise the first lesson.
+/// otherwise the first unfinished lesson after it (preferring free lessons when
+/// not subscribed), otherwise the first lesson.
 Lesson suggestedLesson(AppState state, ContentRepository content) {
   final all = [for (final t in content.topics) ...t.lessons];
+  final accessible = state.isSubscribed ? all : all.where(state.canAccessLesson).toList();
+  final pool = accessible.isEmpty ? all : accessible;
   final last = state.lastLessonId == null ? null : content.lesson(state.lastLessonId!);
   if (last != null) {
-    if (!state.completedLessons.contains(last.id)) return last;
-    final start = all.indexWhere((l) => l.id == last.id);
-    for (var i = 1; i <= all.length; i++) {
-      final l = all[(start + i) % all.length];
-      if (!state.completedLessons.contains(l.id)) return l;
+    if (!state.completedLessons.contains(last.id) && state.canAccessLesson(last)) return last;
+    final start = pool.indexWhere((l) => l.id == last.id);
+    if (start != -1) {
+      for (var i = 1; i <= pool.length; i++) {
+        final l = pool[(start + i) % pool.length];
+        if (!state.completedLessons.contains(l.id)) return l;
+      }
     }
-    return last;
   }
-  return all.firstWhere((l) => !state.completedLessons.contains(l.id), orElse: () => all.first);
+  return pool.firstWhere((l) => !state.completedLessons.contains(l.id), orElse: () => pool.first);
 }
 
 Future<void> openTopic(BuildContext context, Topic topic) =>
     Navigator.push(context, MaterialPageRoute(builder: (_) => TopicScreen(topic: topic)));
 
-Future<void> openLesson(BuildContext context, Lesson lesson) {
+Future<void> openSubscription(BuildContext context, {Lesson? lockedLesson}) =>
+    Navigator.push(context, MaterialPageRoute(builder: (_) => SubscriptionScreen(lockedLesson: lockedLesson)));
+
+Future<void> openLesson(BuildContext context, Lesson lesson) async {
+  final state = context.read<AppState>();
+  if (!state.canAccessLesson(lesson)) {
+    final unlocked = await Navigator.push<bool>(
+      context,
+      MaterialPageRoute(builder: (_) => SubscriptionScreen(lockedLesson: lesson)),
+    );
+    if (unlocked != true || !context.mounted || !context.read<AppState>().canAccessLesson(lesson)) {
+      return;
+    }
+  }
   context.read<AppState>().setLastLesson(lesson.id);
-  return Navigator.push(context, MaterialPageRoute(builder: (_) => LessonScreen(lesson: lesson)));
+  await Navigator.push(context, MaterialPageRoute(builder: (_) => LessonScreen(lesson: lesson)));
 }
 
 /// Builds a quiz and opens it. Shows a message instead when there is not enough material.

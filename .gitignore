@@ -51,3 +51,7 @@ app.*.map.json
 .firebase/
 .netlify/
 /flutter/
+
+# Local CMS backend runtime uploads & dev database
+backend/data/
+backend/uploads/
