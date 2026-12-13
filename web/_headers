@@ -1,0 +1,14 @@
+# Netlify (drag-and-drop deploys). Same rules as netlify.toml.
+# Recordings and pictures rarely change: cache for a week.
+/assets/assets/*
+  Cache-Control: public, max-age=604800
+
+# App code and manifests change every release: always check for a new version.
+/*.js
+  Cache-Control: no-cache
+/*.json
+  Cache-Control: no-cache
+/index.html
+  Cache-Control: no-cache
+/
+  Cache-Control: no-cache

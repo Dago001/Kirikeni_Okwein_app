@@ -1,0 +1,44 @@
+# Netlify hosting for the Flutter web build.
+#
+# Manual deploy (uses the build already on your computer):
+#   flutter build web --release
+#   netlify deploy --prod            # or drag build/web onto app.netlify.com/drop
+#
+# Git-connected sites run the command below on Netlify's servers, which
+# downloads Flutter (stable) and builds the site there.
+
+[build]
+  publish = "build/web"
+  command = """
+    if [ -d flutter ]; then (cd flutter && git pull); else git clone https://github.com/flutter/flutter.git -b stable --depth 1; fi
+    flutter/bin/flutter config --no-analytics
+    flutter/bin/flutter build web --release
+  """
+
+# Single-page app: every path loads the Flutter app.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
+
+# Recordings and pictures rarely change; cache them for a week.
+[[headers]]
+  for = "/assets/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=604800"
+
+# App code and manifests change on every release; always revalidate.
+[[headers]]
+  for = "/*.js"
+  [headers.values]
+    Cache-Control = "no-cache"
+
+[[headers]]
+  for = "/*.json"
+  [headers.values]
+    Cache-Control = "no-cache"
+
+[[headers]]
+  for = "/index.html"
+  [headers.values]
+    Cache-Control = "no-cache"

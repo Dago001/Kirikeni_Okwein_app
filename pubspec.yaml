@@ -1,0 +1,51 @@
+name: kirikeni_okwein
+version: 2.0.0+1
+description: Modern offline-first Kirikeni Okwèin (Wakirike) language learning application.
+publish_to: 'none'
+
+environment:
+  sdk: '>=3.4.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  cupertino_icons: ^1.0.8
+  provider: ^6.1.2
+  shared_preferences: ^2.3.2
+  just_audio: ^0.9.40
+  flutter_local_notifications: ^22.3.2
+  timezone: ^0.11.2
+  flutter_timezone: ^5.1.1
+  record: ^7.1.2
+  path_provider: ^2.1.6
+  url_launcher: ^6.3.3
+  firebase_core: ^5.0.0
+  firebase_auth: ^7.0.0
+  cloud_firestore: ^7.0.0
+  firebase_analytics: ^13.0.0
+  firebase_crashlytics: ^6.0.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0
+  flutter_launcher_icons: ^0.14.4
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/content/
+    - assets/audio/
+    - assets/images/
+
+# App icon from the original v1.2 app. Regenerate with: dart run flutter_launcher_icons
+flutter_launcher_icons:
+  image_path: assets/images/waksappicon.png
+  android: true
+  ios: true
+  remove_alpha_ios: true
+  background_color_ios: "#FFFFFF"
+  web:
+    generate: true
+    background_color: "#FFFFFF"
+    theme_color: "#3F2E9C"

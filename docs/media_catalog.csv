@@ -1,0 +1,1048 @@
+id,english_label,kirikeni_label,topic,type,audio_asset,sentence_audio,image_asset
+a,A a,,alphabet,letter,assets/audio/a.mp3,assets/audio/a_s_one.mp3 assets/audio/a_s_two.mp3 assets/audio/a_s_three.mp3,assets/images/a.jpg
+b,B b,,alphabet,letter,assets/audio/b.mp3,,assets/images/b_two.jpg
+btwo,Ḅ ḅ,,alphabet,letter,assets/audio/btwo.mp3,,assets/images/btwo.jpg
+ch,Ch ch,,alphabet,letter,assets/audio/ch.mp3,,assets/images/ch.jpg
+d,D d,,alphabet,letter,assets/audio/d.mp3,,assets/images/d.jpg
+dtwo,Ḍ ḍ,,alphabet,letter,assets/audio/dtwo.mp3,,assets/images/d_one.jpg
+e,E e,,alphabet,letter,assets/audio/e.mp3,assets/audio/e_s_one.mp3 assets/audio/e_s_two.mp3 assets/audio/e_s_three.mp3 assets/audio/e_s_four.mp3 assets/audio/e_s_five.mp3 assets/audio/e_s_six.mp3,assets/images/e.jpg
+etwo,Ẹ ẹ,,alphabet,letter,assets/audio/etwo.mp3,,assets/images/e_two.jpg
+f,F f,,alphabet,letter,assets/audio/f.mp3,,assets/images/f.jpg
+g,G g,,alphabet,letter,assets/audio/g.mp3,,assets/images/g.jpg
+gb,Gb gb,,alphabet,letter,assets/audio/gb.mp3,,assets/images/gb.jpg
+gw,Gw gw,,alphabet,letter,assets/audio/gw.mp3,,assets/images/gw.jpg
+h,H h,,alphabet,letter,assets/audio/h.mp3,,assets/images/h.jpg
+i,I i,,alphabet,letter,assets/audio/i.mp3,assets/audio/i_s_one.mp3 assets/audio/i_s_two.mp3 assets/audio/i_s_three.mp3 assets/audio/i_s_four.mp3 assets/audio/i_s_five.mp3 assets/audio/i_s_six.mp3,assets/images/i.jpg
+itwo,Ị ị,,alphabet,letter,assets/audio/itwo.mp3,,assets/images/i_two.jpg
+j,J j,,alphabet,letter,assets/audio/j.mp3,,assets/images/j.jpg
+k,K k,,alphabet,letter,assets/audio/k.mp3,,assets/images/k.jpg
+kp,Kp kp,,alphabet,letter,assets/audio/kp.mp3,,assets/images/kp.jpg
+kw,Kw kw,,alphabet,letter,assets/audio/kw.mp3,,assets/images/kw.jpg
+l,L l,,alphabet,letter,assets/audio/l.mp3,,assets/images/l.jpg
+m,M m,,alphabet,letter,assets/audio/m.mp3,,assets/images/m.jpg
+n,N n,,alphabet,letter,assets/audio/n.mp3,,assets/images/n.jpg
+ntwo,Ñ ñ,,alphabet,letter,assets/audio/ntwo.mp3,,assets/images/n_two.jpg
+nw,Nw nw,,alphabet,letter,assets/audio/nw.mp3,,assets/images/nw.jpg
+ny,Ny ny,,alphabet,letter,assets/audio/ny.mp3,,assets/images/ny.jpg
+o,O o,,alphabet,letter,assets/audio/o.mp3,assets/audio/o_s_one.mp3 assets/audio/o_s_two.mp3 assets/audio/o_s_three.mp3 assets/audio/o_s_four.mp3 assets/audio/o_s_five.mp3 assets/audio/o_s_six.mp3,assets/images/o.jpg
+otwo,Ọ ọ,,alphabet,letter,assets/audio/otwo.mp3,,assets/images/o_two.jpg
+p,P p,,alphabet,letter,assets/audio/p.mp3,,assets/images/p.jpg
+r,R r,,alphabet,letter,assets/audio/r.mp3,,assets/images/r.jpg
+s,S s,,alphabet,letter,assets/audio/s.mp3,,assets/images/s.jpg
+t,T t,,alphabet,letter,assets/audio/t.mp3,,assets/images/t.jpg
+u,U u,,alphabet,letter,assets/audio/u.mp3,assets/audio/u_s_one.mp3 assets/audio/u_s_two.mp3 assets/audio/u_s_three.mp3 assets/audio/u_s_four.mp3 assets/audio/u_s_five.mp3 assets/audio/u_s_six.mp3,assets/images/u.jpg
+utwo,Ụ ụ,,alphabet,letter,assets/audio/utwo.mp3,,assets/images/u_two.jpg
+v,V v,,alphabet,letter,assets/audio/v.mp3,,assets/images/v.jpg
+w,W w,,alphabet,letter,assets/audio/w.mp3,,assets/images/w.jpg
+y,Y y,,alphabet,letter,assets/audio/y.mp3,,assets/images/y.jpg
+z,Z z,,alphabet,letter,assets/audio/z.mp3,,assets/images/z.jpg
+n_one,One,,numbers,number,assets/audio/n_one.mp3,,
+n_two,Two,,numbers,number,assets/audio/n_two.mp3,,assets/images/n_two.jpg
+n_three,Three,,numbers,number,assets/audio/n_three.mp3,,
+n_four,Four,,numbers,number,assets/audio/n_four.mp3,,
+n_five,Five,,numbers,number,assets/audio/n_five.mp3,,
+n_six,Six,,numbers,number,assets/audio/n_six.mp3,,
+n_seven,Seven,,numbers,number,assets/audio/n_seven.mp3,,
+n_eight,Eight,,numbers,number,assets/audio/n_eight.mp3,,
+n_nine,Nine,,numbers,number,assets/audio/n_nine.mp3,,
+n_ten,Ten,,numbers,number,assets/audio/n_ten.mp3,,
+n_eleven,Eleven,,numbers,number,assets/audio/n_eleven.mp3,,
+n_twelve,Twelve,,numbers,number,assets/audio/n_twelve.mp3,,
+n_thirteen,Thirteen,,numbers,number,assets/audio/n_thirteen.mp3,,
+n_fourteen,Fourteen,,numbers,number,assets/audio/n_fourteen.mp3,,
+n_fifteen,Fifteen,,numbers,number,assets/audio/n_fifteen.mp3,,
+n_sixteen,Sixteen,,numbers,number,assets/audio/n_sixteen.mp3,,
+n_seventeen,Seventeen,,numbers,number,assets/audio/n_seventeen.mp3,,
+n_eighteen,Eighteen,,numbers,number,assets/audio/n_eighteen.mp3,,
+n_nineteen,Nineteen,,numbers,number,assets/audio/n_nineteen.mp3,,
+n_twenty,Twenty,,numbers,number,assets/audio/n_twenty.mp3,,
+n_twentyone,Twenty-one,,numbers,number,assets/audio/n_twentyone.mp3,,
+n_twentytwo,Twenty-two,,numbers,number,assets/audio/n_twentytwo.mp3,,
+n_twentythree,Twenty-three,,numbers,number,assets/audio/n_twentythree.mp3,,
+n_twentyfour,Twenty-four,,numbers,number,assets/audio/n_twentyfour.mp3,,
+n_twentyfive,Twenty-five,,numbers,number,assets/audio/n_twentyfive.mp3,,
+n_twentysix,Twenty-six,,numbers,number,assets/audio/n_twentysix.mp3,,
+n_twentyseven,Twenty-seven,,numbers,number,assets/audio/n_twentyseven.mp3,,
+n_twentyeight,Twenty-eight,,numbers,number,assets/audio/n_twentyeight.mp3,,
+n_twentynine,Twenty-nine,,numbers,number,assets/audio/n_twentynine.mp3,,
+n_thirty,Thirty,,numbers,number,assets/audio/n_thirty.mp3,,
+n_thirtyone,Thirty-one,,numbers,number,assets/audio/n_thirtyone.mp3,,
+n_thirytwo,Thirty-two,,numbers,number,assets/audio/n_thirytwo.mp3,,
+n_thirtythree,Thirty-three,,numbers,number,assets/audio/n_thirtythree.mp3,,
+n_thirtyfour,Thirty-four,,numbers,number,assets/audio/n_thirtyfour.mp3,,
+n_thirtyfive,Thirty-five,,numbers,number,assets/audio/n_thirtyfive.mp3,,
+n_thirtysix,Thirty-six,,numbers,number,assets/audio/n_thirtysix.mp3,,
+n_thirtyseven,Thirty-seven,,numbers,number,assets/audio/n_thirtyseven.mp3,,
+n_thirtyeight,Thirty-eight,,numbers,number,assets/audio/n_thirtyeight.mp3,,
+n_thirtynine,Thirty-nine,,numbers,number,assets/audio/n_thirtynine.mp3,,
+n_forty,Forty,,numbers,number,assets/audio/n_forty.mp3,,
+n_fortyone,Forty-one,,numbers,number,assets/audio/n_fortyone.mp3,,
+n_fortytwo,Forty-two,,numbers,number,assets/audio/n_fortytwo.mp3,,
+n_fortythree,Forty-three,,numbers,number,assets/audio/n_fortythree.mp3,,
+n_fortyfour,Forty-four,,numbers,number,assets/audio/n_fortyfour.mp3,,
+n_fortyfive,Forty-five,,numbers,number,assets/audio/n_fortyfive.mp3,,
+n_fortysix,Forty-six,,numbers,number,assets/audio/n_fortysix.mp3,,
+n_fortyseven,Forty-seven,,numbers,number,assets/audio/n_fortyseven.mp3,,
+n_fortyeight,Forty-eight,,numbers,number,assets/audio/n_fortyeight.mp3,,
+n_fortynine,Forty-nine,,numbers,number,assets/audio/n_fortynine.mp3,,
+n_fifty,Fifty,,numbers,number,assets/audio/n_fifty.mp3,,
+n_sixty,Sixty,,numbers,number,assets/audio/n_sixty.mp3,,
+n_seventy,Seventy,,numbers,number,assets/audio/n_seventy.mp3,,
+n_eighty,Eighty,,numbers,number,assets/audio/n_eighty.mp3,,
+n_ninety,Ninety,,numbers,number,assets/audio/n_ninety.mp3,,
+n_onehundred,One hundred,,numbers,number,assets/audio/n_onehundred.mp3,,
+n_twohundred,Two hundred,,numbers,number,assets/audio/n_twohundred.mp3,,
+n_threehundred,Three hundred,,numbers,number,assets/audio/n_threehundred.mp3,,
+n_fourhundred,Four hundred,,numbers,number,assets/audio/n_fourhundred.mp3,,
+n_fivehundred,Five hundred,,numbers,number,assets/audio/n_fivehundred.mp3,,
+n_sixhundred,Six hundred,,numbers,number,assets/audio/n_sixhundred.mp3,,
+n_sevenhundred,Seven hundred,,numbers,number,assets/audio/n_sevenhundred.mp3,,
+n_eighthundred,Eight hundred,,numbers,number,assets/audio/n_eighthundred.mp3,,
+n_ninehundred,Nine hundred,,numbers,number,assets/audio/n_ninehundred.mp3,,
+n_oethousand,One thousand,,numbers,number,assets/audio/n_oethousand.mp3,,
+n_twothousand,Two thousand,,numbers,number,assets/audio/n_twothousand.mp3,,
+n_threethousand,Three thousand,,numbers,number,assets/audio/n_threethousand.mp3,,
+n_fourthousand,Four thousand,,numbers,number,assets/audio/n_fourthousand.mp3,,
+n_fourthousandandten,Four thousand and ten,,numbers,number,assets/audio/n_fourthousandandten.mp3,,
+n_fivethousand,Five thousand,,numbers,number,assets/audio/n_fivethousand.mp3,,
+numbers,Numbers,,numbers,word,assets/audio/numbers.mp3,,assets/images/numbers.jpg
+count,Count,,numbers,word,assets/audio/count.mp3,,assets/images/count.jpg
+money,Money,,money,word,assets/audio/money.mp3,,
+fivenaira,Five naira (₦5),,money,number,assets/audio/fivenaira.mp3,,assets/images/fivenaira.jpg
+tennaira,Ten naira (₦10),,money,number,assets/audio/tennaira.mp3,,assets/images/tennaira.jpg
+twentynaira,Twenty naira (₦20),,money,number,assets/audio/twentynaira.mp3,,assets/images/twentynaira.jpg
+fiftynaira,Fifty naira (₦50),,money,number,assets/audio/fiftynaira.mp3,,assets/images/fiftynaira.jpg
+onehunderdnaira,One hundred naira (₦100),,money,number,assets/audio/onehunderdnaira.mp3,,assets/images/hundrednaira.jpg
+twohundrednaira,Two hundred naira (₦200),,money,number,assets/audio/twohundrednaira.mp3,,assets/images/twohundrednaira.jpg
+fivehundrednaira,Five hundred naira (₦500),,money,number,assets/audio/fivehundrednaira.mp3,,assets/images/fivehundrednaira.jpg
+onethousandnaira,One thousand naira (₦1000),,money,number,assets/audio/onethousandnaira.mp3,,assets/images/onethousandnaira.jpg
+stess_blade,Blade,,tones,word,assets/audio/stess_blade.mp3,,
+stress_badsmell,Bad smell,,tones,word,assets/audio/stress_badsmell.mp3,,
+stress_cane,Cane,,tones,word,assets/audio/stress_cane.mp3,,
+stress_cough,Cough,,tones,word,assets/audio/stress_cough.mp3,,
+stress_dance,Dance,,tones,word,assets/audio/stress_dance.mp3,,
+stress_day,Day,,tones,word,assets/audio/stress_day.mp3,,
+stress_deep,Deep,,tones,word,assets/audio/stress_deep.mp3,,
+stress_field,Field,,tones,word,assets/audio/stress_field.mp3,,
+stress_flat_hat,Flat hat,,tones,word,assets/audio/stress_flat_hat.mp3,,
+stress_hand,Hand,,tones,word,assets/audio/stress_hand.mp3,,
+stress_hold,Hold,,tones,word,assets/audio/stress_hold.mp3,,
+stress_i,I,,tones,word,assets/audio/stress_i.mp3,,
+stress_inlaw,In-law,,tones,word,assets/audio/stress_inlaw.mp3,,
+stress_law,Law,,tones,word,assets/audio/stress_law.mp3,,
+stress_missing,Missing,,tones,word,assets/audio/stress_missing.mp3,,
+stress_mulletfish,Mullet fish,,tones,word,assets/audio/stress_mulletfish.mp3,,
+stress_name,Name,,tones,word,assets/audio/stress_name.mp3,,
+stress_nit,Nit,,tones,word,assets/audio/stress_nit.mp3,,
+stress_parrot,Parrot,,tones,word,assets/audio/stress_parrot.mp3,,
+stress_petrified,Petrified,,tones,word,assets/audio/stress_petrified.mp3,,
+stress_pomade,Pomade,,tones,word,assets/audio/stress_pomade.mp3,,
+stress_ricefruit,Rice fruit,,tones,word,assets/audio/stress_ricefruit.mp3,,
+stress_selfish,Selfish,,tones,word,assets/audio/stress_selfish.mp3,,
+stress_shoulders,Shoulders,,tones,word,assets/audio/stress_shoulders.mp3,,
+stress_thread,Thread,,tones,word,assets/audio/stress_thread.mp3,,
+stress_town,Town,,tones,word,assets/audio/stress_town.mp3,,
+stress_you,You,,tones,word,assets/audio/stress_you.mp3,,
+greetings,Greetings,,greetings,word,assets/audio/greetings.mp3,,
+goodmorning,Good morning,,greetings,word,assets/audio/goodmorning.mp3,,
+goodnight,Good night,,greetings,word,assets/audio/goodnight.mp3,,
+goodbye,Goodbye,,greetings,word,assets/audio/goodbye.mp3,,
+welcome,Welcome,,greetings,word,assets/audio/welcome.mp3,,
+igreetyou,I greet you,,greetings,phrase,assets/audio/igreetyou.mp3,,
+greeteveryone,Greet everyone,,greetings,word,assets/audio/greeteveryone.mp3,,
+howareu,How are you?,,greetings,phrase,assets/audio/howareu.mp3,,
+amfine,I am fine,,greetings,phrase,assets/audio/amfine.mp3,,
+howisurfam,How is your family?,,greetings,phrase,assets/audio/howisurfam.mp3,,
+whatsyourname,What is your name?,,greetings,phrase,assets/audio/whatsyourname.mp3,,
+thankyou,Thank you,,greetings,word,assets/audio/thankyou.mp3,,
+please,Please,,greetings,word,assets/audio/please.mp3,,
+sorry,Sorry,,greetings,word,assets/audio/sorry.mp3,,
+itsokay,It's okay,,greetings,word,assets/audio/itsokay.mp3,,
+mister,Mister (Mr),,greetings,word,assets/audio/mister.mp3,,
+mrs,Mrs,,greetings,word,assets/audio/mrs.mp3,,
+comewithme,Come with me,,phrases,phrase,assets/audio/comewithme.mp3,,
+followme,Follow me,,phrases,word,assets/audio/followme.mp3,,
+sendme,Send me,,phrases,word,assets/audio/sendme.mp3,,
+goandbring,Go and bring it,,phrases,phrase,assets/audio/goandbring.mp3,,
+omeandtake,Come and take it,,phrases,phrase,assets/audio/omeandtake.mp3,,
+goandreturnsafely,Go and return safely,,phrases,phrase,assets/audio/goandreturnsafely.mp3,,
+whereareyou,Where are you?,,phrases,phrase,assets/audio/whereareyou.mp3,,
+wheredouwork,Where do you work?,,phrases,phrase,assets/audio/wheredouwork.mp3,,
+wherewereuyesterday,Where were you yesterday?,,phrases,phrase,assets/audio/wherewereuyesterday.mp3,,
+whosthat,Who is that?,,phrases,phrase,assets/audio/whosthat.mp3,,
+whohelpedu,Who helped you?,,phrases,phrase,assets/audio/whohelpedu.mp3,,
+whathappened,What happened?,,phrases,phrase,assets/audio/whathappened.mp3,,
+isyourmomanddadhome,Are your mum and dad at home?,,phrases,phrase,assets/audio/isyourmomanddadhome.mp3,,
+areyoufromokrika,Are you from Okrika?,,phrases,phrase,assets/audio/areyoufromokrika.mp3,,
+wearefromokrika,We are from Okrika,,phrases,phrase,assets/audio/wearefromokrika.mp3,,
+someoneiscallingu,Someone is calling you,,phrases,phrase,assets/audio/someoneiscallingu.mp3,,
+someoneislookingforyou,Someone is looking for you,,phrases,phrase,assets/audio/someoneislookingforyou.mp3,,
+knowmysister,Do you know my sister?,,phrases,phrase,assets/audio/knowmysister.mp3,,
+sheknowsyouverywell,She knows you very well,,phrases,phrase,assets/audio/sheknowsyouverywell.mp3,,
+heshouldtellyouhimself,He should tell you himself,,phrases,phrase,assets/audio/heshouldtellyouhimself.mp3,,
+hecameearly,He came early,,phrases,phrase,assets/audio/hecameearly.mp3,,
+girlwashappy,The girl was happy,,phrases,phrase,assets/audio/girlwashappy.mp3,,
+shesagirl,She is a girl,,phrases,phrase,assets/audio/shesagirl.mp3,,
+youareaman,You are a man,,phrases,phrase,assets/audio/youareaman.mp3,,
+amawoman,I am a woman,,phrases,phrase,assets/audio/amawoman.mp3,,
+iloveyou,I love you,,phrases,phrase,assets/audio/iloveyou.mp3,,
+iwanttoeat,I want to eat,,phrases,phrase,assets/audio/iwanttoeat.mp3,,
+dontwanttofight,I don't want to fight,,phrases,phrase,assets/audio/dontwanttofight.mp3,,
+makemistakes,Making mistakes,,phrases,word,assets/audio/makemistakes.mp3,,
+feedthechildren,Feed the children,,phrases,phrase,assets/audio/feedthechildren.mp3,,
+thatmanson,That man's son,,phrases,phrase,assets/audio/thatmanson.mp3,,
+riverbehindmyhouse,The river behind my house,,phrases,phrase,assets/audio/riverbehindmyhouse.mp3,,
+crocodileinlake,There is a crocodile in the lake,,phrases,phrase,assets/audio/crocodileinlake.mp3,,
+countthestars,Count the stars,,phrases,phrase,assets/audio/countthestars.mp3,,
+harmattaniscold,The harmattan is cold,,phrases,phrase,assets/audio/harmattaniscold.mp3,,
+attheceremony,At the ceremony,,phrases,phrase,assets/audio/attheceremony.mp3,,
+anikanika,Anikanika,,phrases,word,assets/audio/anikanika.mp3,,
+italisa,Italisa,,phrases,word,assets/audio/italisa.mp3,,
+yescw,Yes,,common,word,assets/audio/yescw.mp3,,
+nocw,No,,common,word,assets/audio/nocw.mp3,,
+herecw,Here,,common,word,assets/audio/herecw.mp3,,
+therecw,There,,common,word,assets/audio/therecw.mp3,,
+thatcw,That,,common,word,assets/audio/thatcw.mp3,,
+whatcw,What,,common,word,assets/audio/whatcw.mp3,,
+whocw,Who,,common,word,assets/audio/whocw.mp3,,
+whomcw,Whom,,common,word,assets/audio/whomcw.mp3,,
+whencw,When,,common,word,assets/audio/whencw.mp3,,
+wherecw,Where,,common,word,assets/audio/wherecw.mp3,,
+how,How,,common,word,assets/audio/how.mp3,,
+maybe,Maybe,,common,word,assets/audio/maybe.mp3,,
+ready,Ready,,common,word,assets/audio/ready.mp3,,
+truecw,True,,common,word,assets/audio/truecw.mp3,,
+wrongcw,Wrong,,common,word,assets/audio/wrongcw.mp3,,
+gocw,Go,,common,word,assets/audio/gocw.mp3,,
+walkcw,Walk,,common,word,assets/audio/walkcw.mp3,,
+jumpcw,Jump,,common,word,assets/audio/jumpcw.mp3,,
+startcw,Start,,common,word,assets/audio/startcw.mp3,,
+stopcw,Stop,,common,word,assets/audio/stopcw.mp3,,
+continuecw,Continue,,common,word,assets/audio/continuecw.mp3,,
+wait_cw,Wait,,common,word,assets/audio/wait_cw.mp3,,
+putcw,Put,,common,word,assets/audio/putcw.mp3,,
+givecw,Give,,common,word,assets/audio/givecw.mp3,,
+givemwcw,Give me,,common,word,assets/audio/givemwcw.mp3,,
+listencw,Listen,,common,word,assets/audio/listencw.mp3,,
+forgivemecw,Forgive me,,common,word,assets/audio/forgivemecw.mp3,,
+wrestlecw,Wrestle,,common,word,assets/audio/wrestlecw.mp3,,
+singsongcw,Sing a song,,common,phrase,assets/audio/singsongcw.mp3,,
+lightcw,Light,,common,word,assets/audio/lightcw.mp3,,
+joycw,Joy,,common,word,assets/audio/joycw.mp3,,
+mancw,Man,,common,word,assets/audio/mancw.mp3,,
+womancw,Woman,,common,word,assets/audio/womancw.mp3,,
+nobodycw,Nobody,,common,word,assets/audio/nobodycw.mp3,,
+somebody,Somebody,,common,word,assets/audio/somebody.mp3,,
+smallcw,Small,,common,word,assets/audio/smallcw.mp3,,
+slimcw,Slim,,common,word,assets/audio/slimcw.mp3,,
+slowcw,Slow,,common,word,assets/audio/slowcw.mp3,,
+fast,Fast,,common,word,assets/audio/fast.mp3,,
+fat,Fat,,common,word,assets/audio/fat.mp3,,
+hot,Hot,,common,word,assets/audio/hot.mp3,,
+lie,Lie,,common,word,assets/audio/lie.mp3,,
+song,Song,,common,word,assets/audio/song.mp3,,
+nipappam,Nipappam,,common,word,assets/audio/nipappam.mp3,,
+odara,Odara,,common,word,assets/audio/odara.mp3,,
+ipronoun,I,,pronouns,word,assets/audio/ipronoun.mp3,,
+youpronoun,You (one person),,pronouns,phrase,assets/audio/youpronoun.mp3,,
+he,He,,pronouns,word,assets/audio/he.mp3,,
+she,She,,pronouns,word,assets/audio/she.mp3,,
+we,We,,pronouns,word,assets/audio/we.mp3,,
+youplural,You (plural),,pronouns,word,assets/audio/youplural.mp3,,
+they,They,,pronouns,word,assets/audio/they.mp3,,
+theyanimals,They (animals),,pronouns,word,assets/audio/theyanimals.mp3,,
+mine,Mine,,pronouns,word,assets/audio/mine.mp3,,
+yours,Yours,,pronouns,word,assets/audio/yours.mp3,,
+his,His,,pronouns,word,assets/audio/his.mp3,,
+hers,Hers,,pronouns,word,assets/audio/hers.mp3,,
+our,Our,,pronouns,word,assets/audio/our.mp3,,
+ours,Ours,,pronouns,word,assets/audio/ours.mp3,,
+yourplural,Your (plural),,pronouns,word,assets/audio/yourplural.mp3,,
+their,Their,,pronouns,word,assets/audio/their.mp3,,
+theirs,Theirs,,pronouns,word,assets/audio/theirs.mp3,,
+theirsanimals,Theirs (animals),,pronouns,word,assets/audio/theirsanimals.mp3,,
+myself,Myself,,pronouns,word,assets/audio/myself.mp3,,
+himself,Himself,,pronouns,word,assets/audio/himself.mp3,,
+herself,Herself,,pronouns,word,assets/audio/herself.mp3,,
+themselves,Themselves,,pronouns,word,assets/audio/themselves.mp3,,
+thispronoun,This,,pronouns,word,assets/audio/thispronoun.mp3,,
+that,That,,pronouns,word,assets/audio/that.mp3,,
+these,These,,pronouns,word,assets/audio/these.mp3,,
+those,Those,,pronouns,word,assets/audio/those.mp3,,
+thisismine,This is mine,,pronouns,phrase,assets/audio/thisismine.mp3,,
+greetings_pronouns,Greetings with pronouns,,pronouns,phrase,assets/audio/greetings_pronouns.mp3,,
+family,Family,,family,word,assets/audio/family.mp3,,assets/images/family_icon.png
+father,Father,,family,word,assets/audio/father.mp3,,
+mother,Mother,,family,word,assets/audio/mother.mp3,,
+brother,Brother,,family,word,assets/audio/brother.mp3,,
+sister,Sister,,family,word,assets/audio/sister.mp3,,
+son,Son,,family,word,assets/audio/son.mp3,,
+daughter,Daughter,,family,word,assets/audio/daughter.mp3,,
+twins,Twins,,family,word,assets/audio/twins.mp3,,
+husbandfam,Husband,,family,word,assets/audio/husbandfam.mp3,,
+wifefam,Wife,,family,word,assets/audio/wifefam.mp3,,
+grandfather,Grandfather,,family,word,assets/audio/grandfather.mp3,,
+grandmother,Grandmother,,family,word,assets/audio/grandmother.mp3,,
+greatgrandfather,Great-grandfather,,family,word,assets/audio/greatgrandfather.mp3,,
+greatgrandmother,Great-grandmother,,family,word,assets/audio/greatgrandmother.mp3,,
+unclefather,Uncle (father's side),,family,phrase,assets/audio/unclefather.mp3,,
+unclemother,Uncle (mother's side),,family,phrase,assets/audio/unclemother.mp3,,
+auntyone,Aunt (1),,family,word,assets/audio/auntyone.mp3,,
+auntytwo,Aunt (2),,family,word,assets/audio/auntytwo.mp3,,
+auntythree,Aunt (3),,family,word,assets/audio/auntythree.mp3,,
+auntyfour,Aunt (4),,family,word,assets/audio/auntyfour.mp3,,
+cousindad,Cousin (father's side),,family,phrase,assets/audio/cousindad.mp3,,
+cousinmom,Cousin (mother's side),,family,phrase,assets/audio/cousinmom.mp3,,
+nephewone,Nephew (1),,family,word,assets/audio/nephewone.mp3,,
+nephewtwo,Nephew (2),,family,word,assets/audio/nephewtwo.mp3,,
+neiceone,Niece (1),,family,word,assets/audio/neiceone.mp3,,
+niecetwo,Niece (2),,family,word,assets/audio/niecetwo.mp3,,
+fatherinlaw,Father-in-law,,family,word,assets/audio/fatherinlaw.mp3,,
+motherinlaw,Mother-in-law,,family,word,assets/audio/motherinlaw.mp3,,
+brothersinlaw,Brothers-in-law,,family,word,assets/audio/brothersinlaw.mp3,,
+sisterinlaw,Sister-in-law,,family,word,assets/audio/sisterinlaw.mp3,,
+sistersinlaw,Sisters-in-law,,family,word,assets/audio/sistersinlaw.mp3,,
+soninlaw,Son-in-law,,family,word,assets/audio/soninlaw.mp3,,
+daughterinlaw,Daughter-in-law,,family,word,assets/audio/daughterinlaw.mp3,,
+firstborn,First-born,,family,word,assets/audio/firstborn.mp3,,
+fbson,First-born son,,family,word,assets/audio/fbson.mp3,,
+firstdaughter,First daughter,,family,word,assets/audio/firstdaughter.mp3,,
+secondborn,Second-born,,family,word,assets/audio/secondborn.mp3,,
+lastborn,Last-born,,family,word,assets/audio/lastborn.mp3,,
+adoptedchild,Adopted child,,family,word,assets/audio/adoptedchild.mp3,,
+fosterchild,Foster child,,family,word,assets/audio/fosterchild.mp3,,
+stubbornchild,Stubborn child,,family,word,assets/audio/stubbornchild.mp3,,
+relation,Relation,,family,word,assets/audio/relation.mp3,,
+relationsfam,Relations,,family,word,assets/audio/relationsfam.mp3,,
+heisarelation,He is a relation,,family,phrase,assets/audio/heisarelation.mp3,,
+theyarefamilymembers,They are family members,,family,phrase,assets/audio/theyarefamilymembers.mp3,,
+motherhascome,Mother has come,,family,phrase,assets/audio/motherhascome.mp3,,
+grandmaisalive,Grandma is alive,,family,phrase,assets/audio/grandmaisalive.mp3,,
+grandpadied,Grandpa died,,family,word,assets/audio/grandpadied.mp3,,
+husbandisgood,My husband is good,,family,phrase,assets/audio/husbandisgood.mp3,,
+mywifeisadoctor,My wife is a doctor,,family,phrase,assets/audio/mywifeisadoctor.mp3,,
+happy,Happy,,emotions,word,assets/audio/happy.mp3,,
+sad,Sad,,emotions,word,assets/audio/sad.mp3,,
+angry,Angry,,emotions,word,assets/audio/angry.mp3,,
+afraid,Afraid,,emotions,word,assets/audio/afraid.mp3,,
+scared,Scared,,emotions,word,assets/audio/scared.mp3,assets/audio/scared_sent.mp3,
+amazed,Amazed,,emotions,word,assets/audio/amazed.mp3,,
+annoyed,Annoyed,,emotions,word,assets/audio/annoyed.mp3,,
+anxious,Anxious,,emotions,word,assets/audio/anxious.mp3,,
+nervous,Nervous,,emotions,word,assets/audio/nervous.mp3,assets/audio/nervous_sent.mp3,
+worried,Worried,,emotions,word,assets/audio/worried.mp3,,
+calm,Calm,,emotions,word,assets/audio/calm.mp3,,
+untroubled,Untroubled,,emotions,word,assets/audio/untroubled.mp3,,
+confused,Confused,,emotions,word,assets/audio/confused.mp3,,
+curious,Curious,,emotions,word,assets/audio/curious.mp3,,
+doubtful,Doubtful,,emotions,word,assets/audio/doubtful.mp3,,
+disappointed,Disappointed,,emotions,word,assets/audio/disappointed.mp3,,
+unhappy,Unhappy,,emotions,word,assets/audio/unhappy.mp3,,
+uncomfortable,Uncomfortable,,emotions,word,assets/audio/uncomfortable.mp3,,
+lonely,Lonely,,emotions,word,assets/audio/lonely.mp3,,
+shy,Shy,,emotions,word,assets/audio/shy.mp3,,
+ashamed,Ashamed,,emotions,word,assets/audio/ashamed.mp3,assets/audio/ashamed_sent.mp3,
+proud,Proud,,emotions,word,assets/audio/proud.mp3,assets/audio/proud_sent.mp3,
+arrogant,Arrogant,,emotions,word,assets/audio/arrogant.mp3,assets/audio/arrogant_sent.mp3,
+humble,Humble,,emotions,word,assets/audio/humble.mp3,assets/audio/humble_sent.mp3,
+brave,Brave,,emotions,word,assets/audio/brave.mp3,,
+kind,Kind,,emotions,word,assets/audio/kind.mp3,,
+malicious,Malicious,,emotions,word,assets/audio/malicious.mp3,,
+forgetful,Forgetful,,emotions,word,assets/audio/forgetful.mp3,,
+satisfied,Satisfied,,emotions,word,assets/audio/satisfied.mp3,,
+energetic,Energetic,,emotions,word,assets/audio/energetic.mp3,assets/audio/energetic_sent.mp3,
+exhausted,Exhausted,,emotions,word,assets/audio/exhausted.mp3,,
+tired,Tired,,emotions,word,assets/audio/tired.mp3,,
+hungry,Hungry,,emotions,word,assets/audio/hungry.mp3,,
+thirsty,Thirsty,,emotions,word,assets/audio/thirsty.mp3,,
+head,Head,,body,word,assets/audio/head.mp3,assets/audio/head_sentence.mp3,
+hair,Hair,,body,word,assets/audio/hair.mp3,,
+forehead,Forehead,,body,word,assets/audio/forehead.mp3,assets/audio/forehead_lucky_sentence.mp3,
+eye,Eye,,body,word,assets/audio/eye.mp3,assets/audio/eye_sentence.mp3,
+ear,Ear,,body,word,assets/audio/ear.mp3,assets/audio/ear_sentence.mp3,
+nose,Nose,,body,word,assets/audio/nose.mp3,,
+nostrils,Nostrils,,body,word,assets/audio/nostrils.mp3,,
+mouth,Mouth,,body,word,assets/audio/mouth.mp3,assets/audio/mouth_sentence.mp3,
+teeth,Teeth,,body,word,assets/audio/teeth.mp3,assets/audio/teeth_sentence.mp3,
+tongue,Tongue,,body,word,assets/audio/tongue.mp3,,
+chin,Chin,,body,word,assets/audio/chin.mp3,,
+jaw,Jaw,,body,word,assets/audio/jaw.mp3,,
+neck,Neck,,body,word,assets/audio/neck.mp3,,
+shoulder,Shoulder,,body,word,assets/audio/shoulder.mp3,,
+collarbone,Collarbone,,body,word,assets/audio/collarbone.mp3,,
+chest,Chest,,body,word,assets/audio/chest.mp3,,
+breast,Breast,,body,word,assets/audio/breast.mp3,,
+nipple,Nipple,,body,word,assets/audio/nipple.mp3,,
+armpit,Armpit,,body,word,assets/audio/armpit.mp3,,
+hand,Hand,,body,word,assets/audio/hand.mp3,assets/audio/hand_sentence.mp3,
+righthand,Right hand,,body,word,assets/audio/righthand.mp3,,
+palm,Palm,,body,word,assets/audio/palm.mp3,assets/audio/palm_sentence.mp3,
+finger,Finger,,body,word,assets/audio/finger.mp3,,
+thumb,Thumb,,body,word,assets/audio/thumb.mp3,,
+fingernail,Fingernail,,body,word,assets/audio/fingernail.mp3,assets/audio/fingernail_sentence.mp3,
+rib,Rib,,body,word,assets/audio/rib.mp3,,
+stomach,Stomach,,body,word,assets/audio/stomach.mp3,,
+navel,Navel,,body,word,assets/audio/navel.mp3,,
+waist,Waist,,body,word,assets/audio/waist.mp3,assets/audio/waist_sentence.mp3,
+intestine,Intestine,,body,word,assets/audio/intestine.mp3,,
+liver,Liver,,body,word,assets/audio/liver.mp3,,
+kidney,Kidney,,body,word,assets/audio/kidney.mp3,,
+womb,Womb,,body,word,assets/audio/womb.mp3,,
+leg,Leg,,body,word,assets/audio/leg.mp3,assets/audio/leg_sentence.mp3,
+thigh,Thigh,,body,word,assets/audio/thigh.mp3,,
+knee,Knee,,body,word,assets/audio/knee.mp3,,
+shin,Shin,,body,word,assets/audio/shin.mp3,,
+sideshin,Side of the shin,,body,phrase,assets/audio/sideshin.mp3,,
+calf,Calf,,body,word,assets/audio/calf.mp3,,
+ankle,Ankle,,body,word,assets/audio/ankle.mp3,,
+heel,Heel,,body,word,assets/audio/heel.mp3,,
+toe,Toe,,body,word,assets/audio/toe.mp3,,
+toenail,Toenail,,body,word,assets/audio/toenail.mp3,,
+penis,Penis,,body,word,assets/audio/penis.mp3,,
+scrotum,Scrotum,,body,word,assets/audio/scrotum.mp3,,
+testicle,Testicle,,body,word,assets/audio/testicle.mp3,,
+vagina,Vagina,,body,word,assets/audio/vagina.mp3,,
+fever,Fever,,health,word,assets/audio/fever.mp3,,
+cold_ill,Cold (illness),,health,word,assets/audio/cold_ill.mp3,,
+cough,Cough,,health,word,assets/audio/cough.mp3,,
+coughgreen,Cough with phlegm,,health,phrase,assets/audio/coughgreen.mp3,,
+headache,Headache,,health,word,assets/audio/headache.mp3,,
+toothache,Toothache,,health,word,assets/audio/toothache.mp3,,
+sorethroat,Sore throat,,health,word,assets/audio/sorethroat.mp3,,
+bodypain,Body pain,,health,word,assets/audio/bodypain.mp3,,
+chestpain,Chest pain,,health,word,assets/audio/chestpain.mp3,,
+stomachache,Stomach ache,,health,word,assets/audio/stomachache.mp3,,
+stomachupset,Upset stomach,,health,word,assets/audio/stomachupset.mp3,,
+stooling,Stooling (diarrhoea),,health,word,assets/audio/stooling.mp3,,
+cramp,Cramp,,health,word,assets/audio/cramp.mp3,,
+boil,Boil,,health,word,assets/audio/boil.mp3,,
+witlow,Whitlow,,health,word,assets/audio/witlow.mp3,,
+skinrash,Skin rash,,health,word,assets/audio/skinrash.mp3,,
+skinburn,Skin burn,,health,word,assets/audio/skinburn.mp3,,
+moleonskin,Mole on the skin,,health,phrase,assets/audio/moleonskin.mp3,,
+crawcraw,Craw-craw (itchy skin),,health,phrase,assets/audio/crawcraw.mp3,,
+ringworm,Ringworm,,health,word,assets/audio/ringworm.mp3,,
+eczema,Eczema,,health,word,assets/audio/eczema.mp3,,
+conjuctuvitis,Conjunctivitis,,health,word,assets/audio/conjuctuvitis.mp3,,
+measles,Measles,,health,word,assets/audio/measles.mp3,,
+athsma,Asthma,,health,word,assets/audio/athsma.mp3,,
+hbp,High blood pressure,,health,phrase,assets/audio/hbp.mp3,,
+diabetes,Diabetes,,health,word,assets/audio/diabetes.mp3,,
+ulcer,Ulcer,,health,word,assets/audio/ulcer.mp3,,
+epilepsy,Epilepsy,,health,word,assets/audio/epilepsy.mp3,,
+dropsy,Dropsy,,health,word,assets/audio/dropsy.mp3,,
+leprosy,Leprosy,,health,word,assets/audio/leprosy.mp3,,
+looddisease,Blood disease,,health,word,assets/audio/looddisease.mp3,,
+gonorrhea,Gonorrhoea,,health,word,assets/audio/gonorrhea.mp3,,
+syphillis,Syphilis,,health,word,assets/audio/syphillis.mp3,,
+bittenbysnake,Bitten by a snake,,health,phrase,assets/audio/bittenbysnake.mp3,,
+gotohospital,Go to the hospital,,health,phrase,assets/audio/gotohospital.mp3,,
+lion,Lion,,animals,word,assets/audio/lion.mp3,,assets/images/animal_icon.jpg
+leopardandtiger,Leopard and tiger,,animals,phrase,assets/audio/leopardandtiger.mp3,,assets/images/leopard.jpeg
+cheetahandjaguar,Cheetah and jaguar,,animals,phrase,assets/audio/cheetahandjaguar.mp3,assets/audio/cheetah_sentence.mp3,assets/images/cheetah.jpeg
+elephant,Elephant,,animals,word,assets/audio/elephant.mp3,assets/audio/elephant_sentence.mp3,assets/images/elephant.jpeg
+giraffe,Giraffe,,animals,word,assets/audio/giraffe.mp3,,assets/images/giraffe.jpeg
+zebra,Zebra,,animals,word,assets/audio/zebra.mp3,,assets/images/zebra.jpeg
+hippo,Hippopotamus,,animals,word,assets/audio/hippo.mp3,,assets/images/hippo.jpeg
+gorilla,Gorilla,,animals,word,assets/audio/gorilla.mp3,,assets/images/gorilla.jpeg
+ape,Ape,,animals,word,assets/audio/ape.mp3,,assets/images/ape.jpeg
+monkey,Monkey,,animals,word,assets/audio/monkey.mp3,assets/audio/monkey_sentence.mp3,assets/images/monkey.jpeg
+hyena,Hyena,,animals,word,assets/audio/hyena.mp3,,assets/images/hyena.jpeg
+jackal,Jackal,,animals,word,assets/audio/jackal.mp3,,assets/images/jackal.jpg
+wolf,Wolf,,animals,word,assets/audio/wolf.mp3,,assets/images/wolf.jpg
+fox,Fox,,animals,word,assets/audio/fox.mp3,,assets/images/fox.jpeg
+deer,Deer,,animals,word,assets/audio/deer.mp3,,assets/images/deer.png
+gazelle,Gazelle,,animals,word,assets/audio/gazelle.mp3,,assets/images/gazelle.jpeg
+camel,Camel,,animals,word,assets/audio/camel.mp3,,assets/images/camel.jpeg
+kangaroo,Kangaroo,,animals,word,assets/audio/kangaroo.mp3,,assets/images/kangaroo.png
+horse,Horse,,animals,word,assets/audio/horse.mp3,,assets/images/horse.jpeg
+donkey,Donkey,,animals,word,assets/audio/donkey.mp3,,assets/images/donkey.jpeg
+cow,Cow,,animals,word,assets/audio/cow.mp3,assets/audio/cow_sentence.mp3,assets/images/cow.jpeg
+sheep,Sheep,,animals,word,assets/audio/sheep.mp3,,assets/images/sheep.jpeg
+ram,Ram,,animals,word,assets/audio/ram.mp3,,assets/images/ram.jpeg
+castratedram,Castrated ram,,animals,word,assets/audio/castratedram.mp3,,assets/images/castratedram.jpg
+hegoat,He-goat,,animals,word,assets/audio/hegoat.mp3,assets/audio/hegoat_sentence.mp3,assets/images/hegoat.jpeg
+castratedhegoat,Castrated he-goat,,animals,word,assets/audio/castratedhegoat.mp3,,
+shegoat,She-goat,,animals,word,assets/audio/shegoat.mp3,,assets/images/shegoat.jpeg
+pig,Pig,,animals,word,assets/audio/pig.mp3,,assets/images/pig.jpeg
+hog,Hog,,animals,word,assets/audio/hog.mp3,,assets/images/hog.png
+wildbushpig,Wild bush pig,,animals,phrase,assets/audio/wildbushpig.mp3,,assets/images/wildpig.jpeg
+dog,Dog,,animals,word,assets/audio/dog.mp3,assets/audio/dog_sentence.mp3,assets/images/dog.jpeg
+cat,Cat,,animals,word,assets/audio/cat.mp3,,assets/images/cat.jpeg
+rabbit,Rabbit,,animals,word,assets/audio/rabbit.mp3,,assets/images/rabbit.jpg
+hare,Hare,,animals,word,assets/audio/hare.mp3,,assets/images/hare.jpeg
+grasscutter,Grasscutter,,animals,word,assets/audio/grasscutter.mp3,,assets/images/grasscutter.jpg
+squirrel,Squirrel,,animals,word,assets/audio/squirrel.mp3,,assets/images/squirrel.jpeg
+porcupine,Porcupine,,animals,word,assets/audio/porcupine.mp3,,assets/images/porcupine.png
+hedgehog,Hedgehog,,animals,word,assets/audio/hedgehog.mp3,,assets/images/hedgehog.jpeg
+ferret,Ferret,,animals,word,assets/audio/ferret.mp3,,assets/images/ferret.jpg
+rat,Rat,,animals,word,assets/audio/rat.mp3,,assets/images/rat.jpeg
+mouse,Mouse,,animals,word,assets/audio/mouse.mp3,,assets/images/mouse.jpeg
+bat,Bat,,animals,word,assets/audio/bat.mp3,,assets/images/bat.png
+crocodile,Crocodile,,animals,word,assets/audio/crocodile.mp3,,assets/images/crocodile.png
+alligator,Alligator,,animals,word,assets/audio/alligator.mp3,,assets/images/alligator.png
+tortoise,Tortoise,,animals,word,assets/audio/tortoise.mp3,,assets/images/tortoise.png
+turtle,Turtle,,animals,word,assets/audio/turtle.mp3,,assets/images/turtle.png
+frog,Frog,,animals,word,assets/audio/frog.mp3,,assets/images/frog.png
+toad,Toad,,animals,word,assets/audio/toad.mp3,,assets/images/toad.png
+lizard,Lizard,,animals,word,assets/audio/lizard.mp3,,assets/images/lizard.png
+agama,Agama lizard,,animals,word,assets/audio/agama.mp3,,assets/images/agama.png
+wallgecko,Wall gecko,,animals,word,assets/audio/wallgecko.mp3,,assets/images/gecko.png
+skink_sandlizard,Skink (sand lizard),,animals,phrase,assets/audio/skink_sandlizard.mp3,,assets/images/sandlizard.jpg
+iguana,Iguana,,animals,word,assets/audio/iguana.mp3,,assets/images/iguana.png
+chameleon,Chameleon,,animals,word,assets/audio/chameleon.mp3,assets/audio/chameleon_sentence.mp3,assets/images/chameleon.png
+snake,Snake,,animals,word,assets/audio/snake.mp3,,
+python,Python,,animals,word,assets/audio/python.mp3,,assets/images/python.png
+boa,Boa,,animals,word,assets/audio/boa.mp3,,assets/images/boa.jpg
+greensnake,Green snake,,animals,word,assets/audio/greensnake.mp3,,assets/images/greensnake.png
+cottenmouth,Cottonmouth snake,,animals,word,assets/audio/cottenmouth.mp3,,assets/images/cottenmouth.jpg
+africanhousesnake,African house snake,,animals,phrase,assets/audio/africanhousesnake.mp3,,
+cock,Cock,,birds,word,assets/audio/cock.mp3,,assets/images/cock.png
+hen,Hen,,birds,word,assets/audio/hen.mp3,,assets/images/hen.png
+duck,Duck,,birds,word,assets/audio/duck.mp3,,assets/images/duck.png
+turkey,Turkey,,birds,word,assets/audio/turkey.mp3,,assets/images/turkey.png
+guineafowl,Guinea fowl,,birds,word,assets/audio/guineafowl.mp3,,assets/images/guineafowl.png
+pigeon,Pigeon,,birds,word,assets/audio/pigeon.mp3,assets/audio/pigeon_sentence.mp3,assets/images/pigeon.png
+dove,Dove,,birds,word,assets/audio/dove.mp3,,assets/images/dove.png
+parrot,Parrot,,birds,word,assets/audio/parrot.mp3,,assets/images/parrot.png
+eagle,Eagle,,birds,word,assets/audio/eagle.mp3,assets/audio/eagle_sentence.mp3,assets/images/eagle.png
+baldeagle,Bald eagle,,birds,word,assets/audio/baldeagle.mp3,assets/audio/baldeagle_sentence.mp3,assets/images/baldeagle.png
+stellar_sea_eagle,Steller's sea eagle,,birds,phrase,assets/audio/stellar_sea_eagle.mp3,,assets/images/stellarseaeagle.png
+hawkandfalcon,Hawk and falcon,,birds,phrase,assets/audio/hawkandfalcon.mp3,,assets/images/hawk.png
+kite,Kite,,birds,word,assets/audio/kite.mp3,assets/audio/kite_sentence.mp3,assets/images/kite.png
+vulture,Vulture,,birds,word,assets/audio/vulture.mp3,,assets/images/vulture.png
+owl,Owl,,birds,word,assets/audio/owl.mp3,,assets/images/owl.png
+crow,Crow,,birds,word,assets/audio/crow.mp3,,assets/images/crow.png
+raven,Raven,,birds,word,assets/audio/raven.mp3,,assets/images/raven.png
+sparrow,Sparrow,,birds,word,assets/audio/sparrow.mp3,,assets/images/sparrow.png
+swallowbird,Swallow,,birds,word,assets/audio/swallowbird.mp3,,assets/images/swallowbird.png
+weaverbird,Weaver bird,,birds,word,assets/audio/weaverbird.mp3,assets/audio/weaverbird_ontree.mp3,assets/images/weaverbird.jpg
+woodpecker,Woodpecker,,birds,word,assets/audio/woodpecker.mp3,,assets/images/woodpecker.jpeg
+kingfisher,Kingfisher,,birds,word,assets/audio/kingfisher.mp3,,assets/images/kingfisher.png
+hummingbird,Hummingbird,,birds,word,assets/audio/hummingbird.mp3,,assets/images/hummingbird.png
+nightingalebird,Nightingale,,birds,word,assets/audio/nightingalebird.mp3,,assets/images/nightingalebird.png
+lark,Lark,,birds,word,assets/audio/lark.mp3,,assets/images/lark.png
+skylark,Skylark,,birds,word,assets/audio/skylark.mp3,,assets/images/skylark.png
+canary,Canary,,birds,word,assets/audio/canary.mp3,,assets/images/canary.png
+scissorstail,Scissor-tail,,birds,word,assets/audio/scissorstail.mp3,,assets/images/scissorstail.png
+snipe,Snipe,,birds,word,assets/audio/snipe.mp3,,assets/images/snipe.png
+heron,Heron,,birds,word,assets/audio/heron.mp3,,assets/images/heron.png
+bigheron,Big heron,,birds,word,assets/audio/bigheron.mp3,,assets/images/bigheron.png
+eagret,Egret,,birds,word,assets/audio/eagret.mp3,,assets/images/egret.png
+crane,Crane,,birds,word,assets/audio/crane.mp3,,assets/images/crane.png
+cormorant,Cormorant,,birds,word,assets/audio/cormorant.mp3,,assets/images/comorant.png
+gull,Gull,,birds,word,assets/audio/gull.mp3,,assets/images/gull.png
+seagull,Seagull,,birds,word,assets/audio/seagull.mp3,,assets/images/seagull.png
+flamingo,Flamingo,,birds,word,assets/audio/flamingo.mp3,,assets/images/flamingo.png
+peacock,Peacock,,birds,word,assets/audio/peacock.mp3,assets/audio/peacock_sentence.mp3,assets/images/peacock.png
+ostrich,Ostrich,,birds,word,assets/audio/ostrich.mp3,assets/audio/ostrich_sentence.mp3,assets/images/ostrich.png
+penguin,Penguin,,birds,word,assets/audio/penguin.mp3,,assets/images/penguin.png
+kiwi,Kiwi,,birds,word,assets/audio/kiwi.mp3,,assets/images/kiwi.png
+tilapia,Tilapia,,fish,word,assets/audio/tilapia.mp3,,assets/images/tilapia.jpg
+tilapiacichlid,Tilapia cichlid,,fish,word,assets/audio/tilapiacichlid.mp3,,assets/images/tilapiacichild.jpg
+catfish,Catfish,,fish,word,assets/audio/catfish.mp3,,assets/images/catfish.jpg
+catfishlarge,Large catfish,,fish,word,assets/audio/catfishlarge.mp3,,assets/images/largecatfish.jpg
+catfishsmaller,Smaller catfish,,fish,word,assets/audio/catfishsmaller.mp3,,
+catfishsmallbody,Small-bodied catfish,,fish,word,assets/audio/catfishsmallbody.mp3,,
+flatheadcatfish,Flathead catfish,,fish,word,assets/audio/flatheadcatfish.mp3,,assets/images/flatheadcatfish.jpg
+mudfish,Mudfish,,fish,word,assets/audio/mudfish.mp3,,assets/images/mudfish.jpg
+mudfishlarge,Large mudfish,,fish,word,assets/audio/mudfishlarge.mp3,,
+mudskipper,Mudskipper,,fish,word,assets/audio/mudskipper.mp3,,assets/images/mudskipper.jpg
+bongafish,Bonga fish,,fish,word,assets/audio/bongafish.mp3,assets/audio/bongafish_sentence.mp3,assets/images/bonga.jpg
+dryfish,Dried fish,,fish,word,assets/audio/dryfish.mp3,assets/audio/driedfish_sentence.mp3,assets/images/driedfish.jpg
+mullet,Mullet,,fish,word,assets/audio/mullet.mp3,,
+mulletsp,Mullet (species 1),,fish,phrase,assets/audio/mulletsp.mp3,,
+mulletsptwo,Mullet (species 2),,fish,phrase,assets/audio/mulletsptwo.mp3,,
+mulletspthree,Mullet (species 3),,fish,phrase,assets/audio/mulletspthree.mp3,,
+sardine,Sardine,,fish,word,assets/audio/sardine.mp3,,assets/images/sardine.jpg
+sardinesp,Sardine (species),,fish,word,assets/audio/sardinesp.mp3,,
+herring,Herring,,fish,word,assets/audio/herring.mp3,,assets/images/herring.jpg
+flatherring,Flat herring,,fish,word,assets/audio/flatherring.mp3,,assets/images/flatherring.jpg
+mackarel,Mackerel,,fish,word,assets/audio/mackarel.mp3,,assets/images/mackerel.jpg
+horsemackarel,Horse mackerel,,fish,word,assets/audio/horsemackarel.mp3,,assets/images/horsemackarel.jpg
+croaker,Croaker,,fish,word,assets/audio/croaker.mp3,,assets/images/croaker.jpg
+grouper,Grouper,,fish,word,assets/audio/grouper.mp3,,assets/images/grouper.jpg
+smallgrouper,Small grouper,,fish,word,assets/audio/smallgrouper.mp3,,assets/images/smallgruper.jpg
+bassfish,Bass fish,,fish,word,assets/audio/bassfish.mp3,,assets/images/bigbassfish.jpg
+bassfishsmall,Small bass fish,,fish,phrase,assets/audio/bassfishsmall.mp3,,assets/images/smallbassfish.jpg
+redsnapper,Red snapper,,fish,word,assets/audio/redsnapper.mp3,,assets/images/redsnapper.jpg
+blacksnapper,Black snapper,,fish,word,assets/audio/blacksnapper.mp3,,assets/images/blacksnapper.jpg
+barracuda,Barracuda,,fish,word,assets/audio/barracuda.mp3,,assets/images/barracuda.jpg
+tarpon,Tarpon,,fish,word,assets/audio/tarpon.mp3,,assets/images/tarpon.jpg
+tuna,Tuna,,fish,word,assets/audio/tuna.mp3,,assets/images/tuna.jpg
+salmon,Salmon,,fish,word,assets/audio/salmon.mp3,,assets/images/salmn.jpg
+codfish,Cod,,fish,word,assets/audio/codfish.mp3,,assets/images/codfish.jpg
+sole,Sole,,fish,word,assets/audio/sole.mp3,,
+solefish,Sole fish,,fish,word,assets/audio/solefish.mp3,assets/audio/solefish_sentence.mp3,assets/images/solefish.jpg
+solefishsmall,Small sole fish,,fish,phrase,assets/audio/solefishsmall.mp3,,assets/images/smallsolefish.jpg
+flatfish,Flatfish,,fish,word,assets/audio/flatfish.mp3,,assets/images/flatfish.jpg
+dabfish,Dab,,fish,word,assets/audio/dabfish.mp3,,
+turbot,Turbot,,fish,word,assets/audio/turbot.mp3,,assets/images/turbot.jpg
+pampano,Pompano,,fish,word,assets/audio/pampano.mp3,,assets/images/pampan.jpg
+pampanoflat,Flat pompano,,fish,word,assets/audio/pampanoflat.mp3,,assets/images/flatpampano.jpg
+spadefish,Spadefish,,fish,word,assets/audio/spadefish.mp3,,assets/images/spadefish.jpg
+spadefishbig,Big spadefish,,fish,word,assets/audio/spadefishbig.mp3,,
+goldenfishbig,Big golden fish,,fish,phrase,assets/audio/goldenfishbig.mp3,,assets/images/goldenfish.jpg
+goldenfishsmall,Small golden fish,,fish,phrase,assets/audio/goldenfishsmall.mp3,,
+silkfish,Silk fish,,fish,word,assets/audio/silkfish.mp3,assets/audio/silkfish_sentence.mp3,
+shiningnose,Shining nose,,fish,word,assets/audio/shiningnose.mp3,,
+shiningnosebig,Big shining nose,,fish,phrase,assets/audio/shiningnosebig.mp3,,
+gourami,Gourami,,fish,word,assets/audio/gourami.mp3,,assets/images/gourami.jpg
+platy,Platy,,fish,word,assets/audio/platy.mp3,,assets/images/platy.jpg
+mollyfish,Molly fish,,fish,word,assets/audio/mollyfish.mp3,,assets/images/mollyfish.jpg
+transparentfish,Transparent fish,,fish,word,assets/audio/transparentfish.mp3,,assets/images/transparentfish.jpg
+garfish,Garfish,,fish,word,assets/audio/garfish.mp3,,assets/images/garfish.jpg
+pipefish,Pipefish,,fish,word,assets/audio/pipefish.mp3,,assets/images/pipefish.jpg
+cutlassfish,Cutlass fish,,fish,word,assets/audio/cutlassfish.mp3,,assets/images/cutlassfish.jpg
+flyingfish,Flying fish,,fish,word,assets/audio/flyingfish.mp3,,assets/images/flyingfish.jpg
+toadfish,Toadfish,,fish,word,assets/audio/toadfish.mp3,assets/audio/toadfish_sentence.mp3,assets/images/toadfish.jpg
+porcupinefish,Porcupine fish,,fish,word,assets/audio/porcupinefish.mp3,,assets/images/porcupinefish.jpg
+electricfish,Electric fish,,fish,word,assets/audio/electricfish.mp3,,assets/images/electricfish.jpg
+eel,Eel,,fish,word,assets/audio/eel.mp3,,assets/images/eel.jpg
+hagfsh,Hagfish,,fish,word,assets/audio/hagfsh.mp3,,assets/images/hagfish.jpg
+sandgoby,Sand goby,,fish,word,assets/audio/sandgoby.mp3,,assets/images/sandgby.jpg
+blackeyegoby,Black-eye goby,,fish,word,assets/audio/blackeyegoby.mp3,,assets/images/blackeyegoby.jpg
+sturgeon,Sturgeon,,fish,word,assets/audio/sturgeon.mp3,,assets/images/sturgeon.jpg
+marlin,Marlin,,fish,word,assets/audio/marlin.mp3,assets/audio/marlin_sentence.mp3,assets/images/marlin.jpg
+swordfish,Swordfish,,fish,word,assets/audio/swordfish.mp3,,assets/images/swrdfish.png
+sawfish,Sawfish,,fish,word,assets/audio/sawfish.mp3,,assets/images/sawfish.jpg
+guitarfish,Guitarfish,,fish,word,assets/audio/guitarfish.mp3,,assets/images/guitarfish.jpg
+stingray,Stingray,,fish,word,assets/audio/stingray.mp3,,assets/images/stingray.jpg
+shark,Shark,,fish,word,assets/audio/shark.mp3,assets/audio/shark_sentence.mp3,assets/images/shark.jpg
+whale,Whale,,fish,word,assets/audio/whale.mp3,,assets/images/whale.jpg
+dolphin,Dolphin,,fish,word,assets/audio/dolphin.mp3,assets/audio/dolphin_sentence.mp3,assets/images/dolphin.jpg
+manatee,Manatee,,fish,word,assets/audio/manatee.mp3,,assets/images/manatee.jpg
+squid,Squid,,fish,word,assets/audio/squid.mp3,,assets/images/squid.jpg
+crab,Crab,,fish,word,assets/audio/crab.mp3,,assets/images/crab.jpg
+earthcrab,Earth crab,,fish,word,assets/audio/earthcrab.mp3,,assets/images/earthcrab.jpg
+mangrovecrab,Mangrove crab,,fish,word,assets/audio/mangrovecrab.mp3,,assets/images/mangrovecrab.jpg
+rockcrab,Rock crab,,fish,word,assets/audio/rockcrab.mp3,,assets/images/rockcrab.jpg
+fiddlercrab,Fiddler crab,,fish,word,assets/audio/fiddlercrab.mp3,,assets/images/fiddlercrab.jpg
+hermitcrab,Hermit crab,,fish,word,assets/audio/hermitcrab.mp3,,assets/images/hermitcrab.jpg
+thundercrab,Thunder crab,,fish,word,assets/audio/thundercrab.mp3,,assets/images/thundercrab.jpg
+sandgrabber,Sand grabber,,fish,word,assets/audio/sandgrabber.mp3,,assets/images/sandgrabber.jpg
+lobster,Lobster,,fish,word,assets/audio/lobster.mp3,,assets/images/lobster.jpg
+shrimp,Shrimp,,fish,word,assets/audio/shrimp.mp3,,assets/images/shrimp.jpg
+stomapod,Mantis shrimp,,fish,word,assets/audio/stomapod.mp3,,assets/images/stomapod.jpg
+oyster,Oyster,,fish,word,assets/audio/oyster.mp3,,assets/images/oyster.jpg
+cockelfish,Cockle,,fish,word,assets/audio/cockelfish.mp3,,assets/images/cockelfish.jpg
+razorclam,Razor clam,,fish,word,assets/audio/razorclam.mp3,,assets/images/razorclam.jpg
+perewinkle,Periwinkle,,fish,word,assets/audio/perewinkle.mp3,,assets/images/perewinkle.jpg
+winkle,Winkle,,fish,word,assets/audio/winkle.mp3,,assets/images/winkle.jpg
+whelk,Whelk,,fish,word,assets/audio/whelk.mp3,,assets/images/whelk.jpg
+seasnail,Sea snail,,fish,word,assets/audio/seasnail.mp3,,assets/images/seasnail.jpg
+ant,Ant,,insects,word,assets/audio/ant.mp3,assets/audio/ant_sent.mp3,assets/images/ant.jpg
+soldierant,Soldier ant,,insects,word,assets/audio/soldierant.mp3,,assets/images/soldierant.jpeg
+termite,Termite,,insects,word,assets/audio/termite.mp3,assets/audio/termites_sent.mp3,assets/images/termite.jpg
+honeybee,Honeybee,,insects,word,assets/audio/honeybee.mp3,,assets/images/honeybee.jpg
+bumblebee,Bumblebee,,insects,word,assets/audio/bumblebee.mp3,,assets/images/bumblebee.jpg
+wasp,Wasp,,insects,word,assets/audio/wasp.mp3,,assets/images/wasp.jpg
+butterfly,Butterfly,,insects,word,assets/audio/butterfly.mp3,assets/audio/butterfly_sent.mp3,assets/images/butterfly.jpg
+bandedwoollybear,Banded woolly bear,,insects,phrase,assets/audio/bandedwoollybear.mp3,,assets/images/bandedwlybear.jpg
+silkworm,Silkworm,,insects,word,assets/audio/silkworm.mp3,,assets/images/silkworm.jpg
+housefly,Housefly,,insects,word,assets/audio/housefly.mp3,,assets/images/housefly.jpg
+greenbottlefly,Green bottle fly,,insects,phrase,assets/audio/greenbottlefly.mp3,,assets/images/greenbottlefly.jpg
+butfly,Botfly,,insects,word,assets/audio/butfly.mp3,,assets/images/botofly.jpg
+bullfly,Bull fly,,insects,word,assets/audio/bullfly.mp3,,assets/images/bullfly.jpg
+tsetsefly,Tsetse fly,,insects,word,assets/audio/tsetsefly.mp3,,assets/images/tsetsefly.png
+sandfly,Sandfly,,insects,word,assets/audio/sandfly.mp3,,assets/images/sandfly.jpg
+firefly,Firefly,,insects,word,assets/audio/firefly.mp3,,assets/images/firefly.jpg
+mosquito,Mosquito,,insects,word,assets/audio/mosquito.mp3,assets/audio/mosquito_sent.mp3,assets/images/mosquito.jpg
+cockroach,Cockroach,,insects,word,assets/audio/cockroach.mp3,,assets/images/cockroach.jpg
+beetle,Beetle,,insects,word,assets/audio/beetle.mp3,,assets/images/beetle.jpg
+cricket,Cricket,,insects,word,assets/audio/cricket.mp3,,assets/images/cricket.jpg
+grasshopper,Grasshopper,,insects,word,assets/audio/grasshopper.mp3,,assets/images/grasshopper.jpg
+locust,Locust,,insects,word,assets/audio/locust.mp3,assets/audio/locust_sent.mp3,assets/images/locust.jpg
+cicada,Cicada,,insects,word,assets/audio/cicada.mp3,,assets/images/cicada.jpg
+prayingmantis,Praying mantis,,insects,word,assets/audio/prayingmantis.mp3,,assets/images/prayingmatis.jpg
+walkingstick,Walking stick insect,,insects,phrase,assets/audio/walkingstick.mp3,assets/audio/walkingstick_sent.mp3,assets/images/walkingstick.png
+springtail,Springtail,,insects,word,assets/audio/springtail.mp3,,assets/images/springtail.jpg
+bedbug,Bedbug,,insects,word,assets/audio/bedbug.mp3,,assets/images/bedbug.png
+lice,Lice,,insects,word,assets/audio/lice.mp3,assets/audio/lice_sentence.mp3,assets/images/lice.jpg
+crablice,Crab lice,,insects,word,assets/audio/crablice.mp3,,assets/images/crablice.png
+tick,Tick,,insects,word,assets/audio/tick.mp3,,assets/images/tick.jpg
+jigger,Jigger,,insects,word,assets/audio/jigger.mp3,,assets/images/jigger.jpg
+maggot,Maggot,,insects,word,assets/audio/maggot.mp3,,assets/images/maggot.jpg
+spider,Spider,,insects,word,assets/audio/spider.mp3,assets/audio/spider_sent.mp3,assets/images/spider.jpeg
+tarantula,Tarantula,,insects,word,assets/audio/tarantula.mp3,,assets/images/tarantula.jpg
+scorpion,Scorpion,,insects,word,assets/audio/scorpion.mp3,,assets/images/scorpion.jpg
+centipede,Centipede,,insects,word,assets/audio/centipede.mp3,,assets/images/centipede.jpg
+millipede,Millipede,,insects,word,assets/audio/millipede.mp3,,assets/images/millipede.jpg
+earthworm,Earthworm,,insects,word,assets/audio/earthworm.mp3,,assets/images/earthworm.png
+snail,Snail,,insects,word,assets/audio/snail.mp3,,assets/images/snail.jpg
+sun,Sun,,nature,word,assets/audio/sun.mp3,,assets/images/sun.jpg
+moon,Moon,,nature,word,assets/audio/moon.mp3,,assets/images/moon.jpg
+star,Star,,nature,word,assets/audio/star.mp3,,assets/images/star.jpg
+sky,Sky,,nature,word,assets/audio/sky.mp3,,assets/images/sky.jpg
+cloud,Cloud,,nature,word,assets/audio/cloud.mp3,,assets/images/cloud.jpg
+rain,Rain,,nature,word,assets/audio/rain.mp3,,assets/images/rain.jpg
+rainbow,Rainbow,,nature,word,assets/audio/rainbow.mp3,,assets/images/rainbow.jpg
+thunder,Thunder,,nature,word,assets/audio/thunder.mp3,,
+lightening,Lightning,,nature,word,assets/audio/lightening.mp3,,assets/images/lightening.jpg
+dew,Dew,,nature,word,assets/audio/dew.mp3,,assets/images/dew.jpg
+air,Air,,nature,word,assets/audio/air.mp3,,
+cold,Cold,,nature,word,assets/audio/cold.mp3,,
+fire,Fire,,nature,word,assets/audio/fire.mp3,,assets/images/fire.jpg
+water,Water,,nature,word,assets/audio/water.mp3,,assets/images/water.jpg
+earth,Earth,,nature,word,assets/audio/earth.mp3,,
+sand,Sand,,nature,word,assets/audio/sand.mp3,,assets/images/sand.jpg
+wetdust,Wet dust,,nature,word,assets/audio/wetdust.mp3,,
+ocean,Ocean,,nature,word,assets/audio/ocean.mp3,assets/audio/ocean_sentence.mp3,assets/images/ocean.jpg
+sea,Sea,,nature,word,assets/audio/sea.mp3,,assets/images/sea.jpg
+wave,Wave,,nature,word,assets/audio/wave.mp3,,assets/images/wave.jpg
+river,River,,nature,word,assets/audio/river.mp3,,assets/images/river.jpg
+stream,Stream,,nature,word,assets/audio/stream.mp3,,assets/images/stream.jpg
+creek,Creek,,nature,word,assets/audio/creek.mp3,,assets/images/creek.jpg
+lake,Lake,,nature,word,assets/audio/lake.mp3,,assets/images/lake.jpg
+pond,Pond,,nature,word,assets/audio/pond.mp3,,assets/images/pond.jpg
+swamp,Swamp,,nature,word,assets/audio/swamp.mp3,,assets/images/swamp.jpg
+mangroove,Mangrove,,nature,word,assets/audio/mangroove.mp3,,assets/images/mangrove.jpg
+forest,Forest,,nature,word,assets/audio/forest.mp3,,assets/images/forest.jpg
+bigforest,Big forest,,nature,word,assets/audio/bigforest.mp3,,assets/images/forest.jpg
+bush,Bush,,nature,word,assets/audio/bush.mp3,,assets/images/bush.jpg
+wilderness,Wilderness,,nature,word,assets/audio/wilderness.mp3,,assets/images/wilderness.jpg
+desert,Desert,,nature,word,assets/audio/desert.mp3,,assets/images/desert.jpg
+field,Field,,nature,word,assets/audio/field.mp3,,assets/images/field.jpg
+path,Path,,nature,word,assets/audio/path.mp3,,assets/images/path.jpg
+valley,Valley,,nature,word,assets/audio/valley.mp3,,assets/images/valley.jpg
+hill,Hill,,nature,word,assets/audio/hill.mp3,,assets/images/hills.jpg
+mountain,Mountain,,nature,word,assets/audio/mountain.mp3,,assets/images/mountain.jpg
+cave,Cave,,nature,word,assets/audio/cave.mp3,,assets/images/cave.jpg
+tree,Tree,,nature,word,assets/audio/tree.mp3,,assets/images/tree.jpg
+leaf,Leaf,,nature,word,assets/audio/leaf.mp3,,assets/images/leaf.jpg
+flower,Flower,,nature,word,assets/audio/flower.mp3,,assets/images/flower.jpg
+yam,Yam,,food,word,assets/audio/yam.mp3,,assets/images/yam.jpg
+yellowyam,Yellow yam,,food,word,assets/audio/yellowyam.mp3,,assets/images/yellowyam.jpg
+cassava,Cassava,,food,word,assets/audio/cassava.mp3,,assets/images/cassava.jpg
+garri,Garri,,food,word,assets/audio/garri.mp3,,assets/images/garri.jpg
+cocoyam,Cocoyam,,food,word,assets/audio/cocoyam.mp3,,assets/images/cocoyam.jpg
+plantain,Plantain,,food,word,assets/audio/plantain.mp3,,assets/images/plantain.jpg
+rice,Rice,,food,word,assets/audio/rice.mp3,,assets/images/rice.jpg
+beans,Beans,,food,word,assets/audio/beans.mp3,,assets/images/beans.jpg
+corn,Corn,,food,word,assets/audio/corn.mp3,,assets/images/corn.jpg
+groundnut,Groundnut,,food,word,assets/audio/groundnut.mp3,,assets/images/groundnut.jpg
+salt,Salt,,food,word,assets/audio/salt.mp3,assets/audio/salt_sentence.mp3,assets/images/salt.jpg
+pepper,Pepper,,food,word,assets/audio/pepper.mp3,,assets/images/pepper.jpg
+alligatorpepper,Alligator pepper,,food,word,assets/audio/alligatorpepper.mp3,,assets/images/alligatorpepper.jpg
+onion,Onion,,food,word,assets/audio/onion.mp3,,assets/images/onion.jpg
+tomato,Tomato,,food,word,assets/audio/tomato.mp3,,assets/images/tomato.jpg
+okra,Okra,,food,word,assets/audio/okra.mp3,,assets/images/okra.jpg
+carrot,Carrot,,food,word,assets/audio/carrot.mp3,,assets/images/carrot.jpg
+pumpkin,Pumpkin,,food,word,assets/audio/pumpkin.mp3,,assets/images/pumpkin.jpg
+pumpkinleaf,Pumpkin leaf,,food,word,assets/audio/pumpkinleaf.mp3,,assets/images/pumpkinleaf.jpg
+waterleaf,Waterleaf,,food,word,assets/audio/waterleaf.mp3,,assets/images/waterleaf.jpg
+bitterleaf,Bitter leaf,,food,word,assets/audio/bitterleaf.mp3,,assets/images/bitterleaf.jpg
+sentleaf,Scent leaf,,food,word,assets/audio/sentleaf.mp3,,assets/images/scentleaf.jpg
+palmfriut,Palm fruit,,food,word,assets/audio/palmfriut.mp3,,assets/images/palmfruit.jpg
+palmfriutbunch,Palm fruit bunch,,food,phrase,assets/audio/palmfriutbunch.mp3,,assets/images/palmfruitbunch.jpg
+palmnut,Palm nut,,food,word,assets/audio/palmnut.mp3,,assets/images/palmnut.jpg
+palmoil,Palm oil,,food,word,assets/audio/palmoil.mp3,,assets/images/palmoil.jpg
+palmwinetree,Palm wine tree,,food,phrase,assets/audio/palmwinetree.mp3,,assets/images/palmwinetree.jpg
+coconut,Coconut,,food,word,assets/audio/coconut.mp3,,assets/images/coconut.jpg
+coco,Cocoa,,food,word,assets/audio/coco.mp3,,assets/images/cocoa.jpg
+sugarcane,Sugarcane,,food,word,assets/audio/sugarcane.mp3,,assets/images/sugarcane.jpg
+banana,Banana,,food,word,assets/audio/banana.mp3,,assets/images/banana.jpg
+pineapple,Pineapple,,food,word,assets/audio/pineapple.mp3,,assets/images/pineapple.jpg
+pawpaw,Pawpaw,,food,word,assets/audio/pawpaw.mp3,,assets/images/pawpaw.jpg
+mango,Mango,,food,word,assets/audio/mango.mp3,,assets/images/mango.jpg
+guava,Guava,,food,word,assets/audio/guava.mp3,,assets/images/guava.jpg
+orange_fruit,Orange (fruit),,food,word,assets/audio/orange_fruit.mp3,,assets/images/orange_fruit.jpg
+lemon,Lemon,,food,word,assets/audio/lemon.mp3,,assets/images/lemon.jpg
+lime,Lime,,food,word,assets/audio/lime.mp3,,assets/images/lime.jpg
+apple,Apple,,food,word,assets/audio/apple.mp3,,assets/images/apple.jpg
+avocadu,Avocado,,food,word,assets/audio/avocadu.mp3,,assets/images/avocado.jpeg
+melon,Melon,,food,word,assets/audio/melon.mp3,,assets/images/melon.jpg
+watermelon,Watermelon,,food,word,assets/audio/watermelon.mp3,,assets/images/watermelon.jpg
+jackfruit,Jackfruit,,food,word,assets/audio/jackfruit.mp3,,assets/images/jackfruit.jpg
+custardapple,Custard apple,,food,word,assets/audio/custardapple.mp3,,assets/images/custardapple.jpg
+cherry,Cherry,,food,word,assets/audio/cherry.mp3,,assets/images/cherry.jpg
+plume,Plum,,food,word,assets/audio/plume.mp3,,assets/images/plum.jpg
+apricot,Apricot,,food,word,assets/audio/apricot.mp3,,assets/images/apricot.jpg
+blackberry,Blackberry,,food,word,assets/audio/blackberry.mp3,,assets/images/blackberry.jpg
+blueberry,Blueberry,,food,word,assets/audio/blueberry.mp3,,assets/images/blueberry.jpg
+cashewnut,Cashew nut,,food,word,assets/audio/cashewnut.mp3,,assets/images/cashew.jpg
+walnut,Walnut,,food,word,assets/audio/walnut.mp3,,assets/images/wallnut.jpg
+acorn,Acorn,,food,word,assets/audio/acorn.mp3,,assets/images/acorn.jpg
+red,Red,,colours,word,assets/audio/red.mp3,assets/audio/redtrouser_sentence.mp3,
+reddish,Reddish,,colours,word,assets/audio/reddish.mp3,,
+orange,Orange,,colours,word,assets/audio/orange.mp3,assets/audio/orange_shirt.mp3,
+yellow,Yellow,,colours,word,assets/audio/yellow.mp3,assets/audio/yellow_wrapper.mp3,
+yellowish,Yellowish,,colours,word,assets/audio/yellowish.mp3,,
+green,Green,,colours,word,assets/audio/green.mp3,,
+blue,Blue,,colours,word,assets/audio/blue.mp3,,
+black,Black,,colours,word,assets/audio/black.mp3,,
+ebonyblackbeauty,Ebony black beauty,,colours,phrase,assets/audio/ebonyblackbeauty.mp3,,
+deepdark,Deep dark,,colours,word,assets/audio/deepdark.mp3,,
+white,White,,colours,word,assets/audio/white.mp3,,
+whitedesc,White (describing),,colours,word,assets/audio/whitedesc.mp3,,
+whitish,Whitish,,colours,word,assets/audio/whitish.mp3,,
+whitepants,White pants,,colours,word,assets/audio/whitepants.mp3,,
+ash,Ash colour,,colours,word,assets/audio/ash.mp3,assets/audio/ashcolour_sent.mp3,
+mourners_black,Mourners wear black,,colours,phrase,assets/audio/mourners_black.mp3,,
+circle,Circle,,shapes,word,assets/audio/circle.mp3,,assets/images/circle.jpg
+triangle,Triangle,,shapes,word,assets/audio/triangle.mp3,,assets/images/triangle.jpg
+square,Square,,shapes,word,assets/audio/square.mp3,,assets/images/square.jpg
+rectangle,Rectangle,,shapes,word,assets/audio/rectangle.mp3,,assets/images/rectangle.jpg
+trapezium,Trapezium,,shapes,word,assets/audio/trapezium.mp3,,assets/images/trapezium.jpg
+pentagon,Pentagon,,shapes,word,assets/audio/pentagon.mp3,,assets/images/pentagon.jpg
+hexagon,Hexagon,,shapes,word,assets/audio/hexagon.mp3,,assets/images/hexagon.jpg
+heptagon,Heptagon,,shapes,word,assets/audio/heptagon.mp3,,assets/images/heptagon.jpg
+octagon,Octagon,,shapes,word,assets/audio/octagon.mp3,,assets/images/octagon.jpg
+nonagon,Nonagon,,shapes,word,assets/audio/nonagon.mp3,,assets/images/nonagon.jpg
+decagon,Decagon,,shapes,word,assets/audio/decagon.mp3,,assets/images/decagon.jpg
+kitchen,Kitchen,,household,word,assets/audio/kitchen.mp3,,
+bed,Bed,,household,word,assets/audio/bed.mp3,,assets/images/bed.jpg
+mattress,Mattress,,household,word,assets/audio/mattress.mp3,,assets/images/mattress.jpg
+pillow,Pillow,,household,word,assets/audio/pillow.mp3,,assets/images/pillow.jpg
+bedsheet,Bedsheet,,household,word,assets/audio/bedsheet.mp3,,assets/images/bedsheet.jpg
+mat,Mat,,household,word,assets/audio/mat.mp3,assets/audio/mat_sentence.mp3,assets/images/mat.jpg
+chair,Chair,,household,word,assets/audio/chair.mp3,assets/audio/chair_sentence.mp3,assets/images/chair.jpg
+table,Table,,household,word,assets/audio/table.mp3,,assets/images/table.jpg
+fan,Fan,,household,word,assets/audio/fan.mp3,,assets/images/fan.png
+fridge,Fridge,,household,word,assets/audio/fridge.mp3,,assets/images/fridge.jpg
+lamp,Lamp,,household,word,assets/audio/lamp.mp3,assets/audio/lamp_sentence.mp3,assets/images/lantern.jpg
+clock,Clock,,household,word,assets/audio/clock.mp3,,
+bell,Bell,,household,word,assets/audio/bell.mp3,,assets/images/bell.jpg
+box,Box,,household,word,assets/audio/box.mp3,,assets/images/box.jpg
+bookcase,Bookcase,,household,word,assets/audio/bookcase.mp3,,assets/images/bookcase.jpg
+key,Key,,household,word,assets/audio/key.mp3,,assets/images/key.jpg
+padlock,Padlock,,household,word,assets/audio/padlock.mp3,,assets/images/padlock.jpg
+broom,Broom,,household,word,assets/audio/broom.mp3,,assets/images/broom.png
+bucket,Bucket,,household,word,assets/audio/bucket.mp3,,assets/images/bucket.png
+waterpot,Water pot,,household,word,assets/audio/waterpot.mp3,,assets/images/waterpot.jpg
+kettle,Kettle,,household,word,assets/audio/kettle.mp3,,assets/images/kettle.jpg
+bowl,Bowl,,household,word,assets/audio/bowl.mp3,,assets/images/bowl.jpg
+dishes,Dishes,,household,word,assets/audio/dishes.mp3,,
+drinkingcup,Drinking cup,,household,word,assets/audio/drinkingcup.mp3,,assets/images/cup.jpg
+tablespoon,Tablespoon,,household,word,assets/audio/tablespoon.mp3,,assets/images/tablespoon.jpg
+ladel,Ladle,,household,word,assets/audio/ladel.mp3,,
+knife,Knife,,household,word,assets/audio/knife.mp3,,assets/images/knife.png
+machete,Machete,,household,word,assets/audio/machete.mp3,,assets/images/machete.png
+axe,Axe,,household,word,assets/audio/axe.mp3,,assets/images/axe.png
+mortar,Mortar,,household,word,assets/audio/mortar.mp3,,assets/images/mortar.jpg
+pestle,Pestle,,household,word,assets/audio/pestle.mp3,,assets/images/pestle.jpg
+matches,Matches,,household,word,assets/audio/matches.mp3,,assets/images/matches.jpg
+comb,Comb,,household,word,assets/audio/comb.mp3,,assets/images/comb.jpg
+chewingstick,Chewing stick,,household,word,assets/audio/chewingstick.mp3,,
+clothes,Clothes,,fashion,word,assets/audio/clothes.mp3,,assets/images/clothes.jpg
+cloth,Cloth,,fashion,word,assets/audio/cloth.mp3,,assets/images/cloth.jpg
+shirt,Shirt,,fashion,word,assets/audio/shirt.mp3,assets/audio/shirt_sent.mp3,assets/images/shirt.jpg
+trousers,Trousers,,fashion,word,assets/audio/trousers.mp3,assets/audio/trouser_sent.mp3,assets/images/trouser.jpg
+pant,Pants,,fashion,word,assets/audio/pant.mp3,assets/audio/pant_sent.mp3,assets/images/pant.jpg
+boxer,Boxers,,fashion,word,assets/audio/boxer.mp3,,
+singlet,Singlet,,fashion,word,assets/audio/singlet.mp3,,assets/images/singlet.jpg
+brassiere,Brassiere,,fashion,word,assets/audio/brassiere.mp3,,assets/images/brassiere.jpg
+coat,Coat,,fashion,word,assets/audio/coat.mp3,,assets/images/coat.jpg
+velvet,Velvet,,fashion,word,assets/audio/velvet.mp3,,assets/images/velvet.jpg
+hat,Hat,,fashion,word,assets/audio/hat.mp3,,assets/images/hat.jpg
+shoe,Shoe,,fashion,word,assets/audio/shoe.mp3,assets/audio/shoes_sent.mp3,assets/images/shoe.jpg
+slippers,Slippers,,fashion,word,assets/audio/slippers.mp3,,assets/images/slippers.jpg
+handbag,Handbag,,fashion,word,assets/audio/handbag.mp3,,assets/images/bag.jpg
+earring,Earring,,fashion,word,assets/audio/earring.mp3,assets/audio/earring_sent.mp3,assets/images/earrings.jpg
+pomade,Pomade,,fashion,word,assets/audio/pomade.mp3,,assets/images/pomade.jpg
+time,Time,,time,word,assets/audio/time.mp3,,
+whatisthetime,What is the time?,,time,phrase,assets/audio/whatisthetime.mp3,,
+earlymorn,Early morning,,time,word,assets/audio/earlymorn.mp3,,
+veryearly,Very early,,time,word,assets/audio/veryearly.mp3,,
+morning,Morning,,time,word,assets/audio/morning.mp3,assets/audio/morning_sentence.mp3,
+afternoon,Afternoon,,time,word,assets/audio/afternoon.mp3,,
+evening,Evening,,time,word,assets/audio/evening.mp3,,
+nightfall,Nightfall,,time,word,assets/audio/nightfall.mp3,assets/audio/nightfall_sentence.mp3,
+night,Night,,time,word,assets/audio/night.mp3,,
+day,Day,,time,word,assets/audio/day.mp3,,
+daylight,Daylight,,time,word,assets/audio/daylight.mp3,,
+darkness,Darkness,,time,word,assets/audio/darkness.mp3,,
+today,Today,,time,word,assets/audio/today.mp3,,
+tomorrow,Tomorrow,,time,word,assets/audio/tomorrow.mp3,assets/audio/tomorrow_sentence.mp3,
+yesterday,Yesterday,,time,word,assets/audio/yesterday.mp3,,
+lastweek,Last week,,time,word,assets/audio/lastweek.mp3,assets/audio/lastweek_sentence.mp3,
+month,Month,,time,word,assets/audio/month.mp3,assets/audio/month_sent.mp3,
+daily,Daily,,time,word,assets/audio/daily.mp3,,
+late,Late,,time,word,assets/audio/late.mp3,,
+wake,Wake up,,activities,word,assets/audio/wake.mp3,,
+standup,Stand up,,activities,word,assets/audio/standup.mp3,,
+stand,Stand,,activities,word,assets/audio/stand.mp3,,
+sitdown,Sit down,,activities,word,assets/audio/sitdown.mp3,,
+brushteeth,Brush your teeth,,activities,phrase,assets/audio/brushteeth.mp3,,
+teethisclean,The teeth are clean,,activities,phrase,assets/audio/teethisclean.mp3,,
+bath,Bath,,activities,word,assets/audio/bath.mp3,assets/audio/bath_sentence.mp3,
+takebath,Take a bath,,activities,phrase,assets/audio/takebath.mp3,,
+wash,Wash,,activities,word,assets/audio/wash.mp3,,
+washdishes,Wash the dishes,,activities,phrase,assets/audio/washdishes.mp3,,
+clean,Clean,,activities,word,assets/audio/clean.mp3,,
+sweep,Sweep,,activities,word,assets/audio/sweep.mp3,,
+sweepthehouse,Sweep the house,,activities,phrase,assets/audio/sweepthehouse.mp3,,
+cookfood,Cook food,,activities,word,assets/audio/cookfood.mp3,,
+eat,Eat,,activities,word,assets/audio/eat.mp3,,
+gotowork,Go to work,,activities,phrase,assets/audio/gotowork.mp3,,
+gototoilet,Go to the toilet,,activities,phrase,assets/audio/gototoilet.mp3,,
+doexercise,Do exercise,,activities,word,assets/audio/doexercise.mp3,,
+run,Run,,activities,word,assets/audio/run.mp3,,
+fall,Fall,,activities,word,assets/audio/fall.mp3,,
+fight,Fight,,activities,word,assets/audio/fight.mp3,,
+dance,Dance,,activities,word,assets/audio/dance.mp3,,
+sing,Sing,,activities,word,assets/audio/sing.mp3,,
+laugh,Laugh,,activities,word,assets/audio/laugh.mp3,,
+cry,Cry,,activities,word,assets/audio/cry.mp3,,
+talk,Talk,,activities,word,assets/audio/talk.mp3,,
+call,Call,,activities,word,assets/audio/call.mp3,,
+come,Come,,activities,word,assets/audio/come.mp3,,
+bring,Bring,,activities,word,assets/audio/bring.mp3,,
+take,Take,,activities,word,assets/audio/take.mp3,,
+remove,Remove,,activities,word,assets/audio/remove.mp3,,
+sleep,Sleep,,activities,word,assets/audio/sleep.mp3,,
+wanttosleep,I want to sleep,,activities,phrase,assets/audio/wanttosleep.mp3,,
+school,School,,education,word,assets/audio/school.mp3,,assets/images/schl.jpg
+thisismysch,This is my school,,education,phrase,assets/audio/thisismysch.mp3,,
+schoolbag,School bag,,education,word,assets/audio/schoolbag.mp3,,assets/images/schoolbag.jpg
+teacher,Teacher,,education,word,assets/audio/teacher.mp3,assets/audio/teacher_sentence.mp3,assets/images/teacher.jpg
+thenameofmyteacher,The name of my teacher,,education,phrase,assets/audio/thenameofmyteacher.mp3,,
+teach,Teach,,education,word,assets/audio/teach.mp3,,
+learn,Learn,,education,word,assets/audio/learn.mp3,,assets/images/learn.jpg
+read,Read,,education,word,assets/audio/read.mp3,,assets/images/read.jpg
+readbook,Read a book,,education,phrase,assets/audio/readbook.mp3,,
+write,Write,,education,word,assets/audio/write.mp3,,assets/images/write.jpg
+icanreadandwrite,I can read and write,,education,phrase,assets/audio/icanreadandwrite.mp3,,
+book,Book,,education,word,assets/audio/book.mp3,assets/audio/book_sentence.mp3,assets/images/book.jpg
+pen,Pen,,education,word,assets/audio/pen.mp3,assets/audio/pen_sentence.mp3,assets/images/pen.jpg
+language,Language,,education,word,assets/audio/language.mp3,,
+english,English,,education,word,assets/audio/english.mp3,,
+englang,English language,,education,word,assets/audio/englang.mp3,,assets/images/englishlanguage.jpg
+whatdidyoulearninsch,What did you learn in school?,,education,phrase,assets/audio/whatdidyoulearninsch.mp3,,
+canoe,Canoe,,fishing,word,assets/audio/canoe.mp3,assets/audio/canoe_sentence.mp3,assets/images/canoe.jpg
+paddle,Paddle,,fishing,word,assets/audio/paddle.mp3,,assets/images/paddle.jpg
+hook,Fish hook,,fishing,word,assets/audio/hook.mp3,assets/audio/hook_sentence.mp3,assets/images/fishhook.png
+bait,Bait,,fishing,word,assets/audio/bait.mp3,,assets/images/bait.jpg
+fishbasket,Fish basket,,fishing,word,assets/audio/fishbasket.mp3,,assets/images/fishbasket.jpg
+fishingport,Fishing port,,fishing,word,assets/audio/fishingport.mp3,,assets/images/fishingport.JPG
+gotowaterfront,Go to the waterfront,,fishing,phrase,assets/audio/gotowaterfront.mp3,,
+onemansmeat,One man's meat,,proverbs,phrase,assets/audio/onemansmeat.mp3,,
+communityeffort,Community effort,,proverbs,word,assets/audio/communityeffort.mp3,,
+wasteeffort,Wasted effort,,proverbs,word,assets/audio/wasteeffort.mp3,,
+boldachieve,The bold achieve,,proverbs,phrase,assets/audio/boldachieve.mp3,,
+carefulsay,Be careful what you say,,proverbs,phrase,assets/audio/carefulsay.mp3,,
+childgrows,A child grows,,proverbs,phrase,assets/audio/childgrows.mp3,,
+experience,Experience,,proverbs,word,assets/audio/experience.mp3,,
+hungryshouldeat,The hungry should eat,,proverbs,phrase,assets/audio/hungryshouldeat.mp3,,
+missesmeal,One who misses a meal,,proverbs,phrase,assets/audio/missesmeal.mp3,,
+dropsofwater,Drops of water,,proverbs,phrase,assets/audio/dropsofwater.mp3,,
+labourerwages,A labourer's wages,,proverbs,phrase,assets/audio/labourerwages.mp3,,
+leadersfart,A leader's fart,,proverbs,phrase,assets/audio/leadersfart.mp3,,
+dontknowwhattheywilleat,They don't know what they will eat,,proverbs,phrase,assets/audio/dontknowwhattheywilleat.mp3,,
+yourplayneverends,Your play never ends,,proverbs,phrase,assets/audio/yourplayneverends.mp3,,
+aftervictory,After victory,,proverbs,word,assets/audio/aftervictory.mp3,,
+brothermasquerade,Brother masquerade,,proverbs,word,assets/audio/brothermasquerade.mp3,,
+dancingback,Dancing back,,proverbs,word,assets/audio/dancingback.mp3,,
+god,God,,faith,word,assets/audio/god.mp3,,
+jesuschrist,Jesus Christ,,faith,word,assets/audio/jesuschrist.mp3,assets/audio/jesus_sentence.mp3,
+holyspirit,Holy Spirit,,faith,word,assets/audio/holyspirit.mp3,assets/audio/holyspirit_sentence.mp3,
+heaven,Heaven,,faith,word,assets/audio/heaven.mp3,,
+bible,Bible,,faith,word,assets/audio/bible.mp3,,assets/images/bible.jpg
+church,Church,,faith,word,assets/audio/church.mp3,assets/audio/church_sentence.mp3,
+amgoingtochurch,I am going to church,,faith,phrase,assets/audio/amgoingtochurch.mp3,,
+gotochurch,Go to church,,faith,phrase,assets/audio/gotochurch.mp3,,
+prayer,Prayer,,faith,word,assets/audio/prayer.mp3,assets/audio/pray_sentence.mp3,
+letspray,Let us pray,,faith,phrase,assets/audio/letspray.mp3,,
+praise,Praise,,faith,word,assets/audio/praise.mp3,assets/audio/praise_sentence.mp3,
+letuspraisethelord,Let us praise the Lord,,faith,phrase,assets/audio/letuspraisethelord.mp3,,
+worship,Worship,,faith,word,assets/audio/worship.mp3,,
+faith,Faith,,faith,word,assets/audio/faith.mp3,,
+grace,Grace,,faith,word,assets/audio/grace.mp3,,
+mercy,Mercy,,faith,word,assets/audio/mercy.mp3,,
+peace,Peace,,faith,word,assets/audio/peace.mp3,,
+sin,Sin,,faith,word,assets/audio/sin.mp3,assets/audio/sin_sentence.mp3,
+forgive,Forgive,,faith,word,assets/audio/forgive.mp3,,
+forgivememysins,Forgive me my sins,,faith,phrase,assets/audio/forgivememysins.mp3,,
+pophecy,Prophecy,,faith,word,assets/audio/pophecy.mp3,,
+prophet,Prophet,,faith,word,assets/audio/prophet.mp3,,
+prophets,Prophets,,faith,word,assets/audio/prophets.mp3,,
+apostle,Apostle,,faith,word,assets/audio/apostle.mp3,,
+apostles,Apostles,,faith,word,assets/audio/apostles.mp3,,
+disciples,Disciples,,faith,word,assets/audio/disciples.mp3,,
+evangelist,Evangelist,,faith,word,assets/audio/evangelist.mp3,,
+evangelists,Evangelists,,faith,word,assets/audio/evangelists.mp3,,
+pastor,Pastor,,faith,word,assets/audio/pastor.mp3,assets/audio/pastor_sentence.mp3,
+pastors,Pastors,,faith,word,assets/audio/pastors.mp3,,
+priest,Priest,,faith,word,assets/audio/priest.mp3,,
+priests,Priests,,faith,word,assets/audio/priests.mp3,,
+sheperd,Shepherd,,faith,word,assets/audio/sheperd.mp3,,
+godisgood,God is good,,faith,phrase,assets/audio/godisgood.mp3,,
+goodgod,Good God,,faith,word,assets/audio/goodgod.mp3,,
+godiswithus,God is with us,,faith,phrase,assets/audio/godiswithus.mp3,,
+godlovesme,God loves me,,faith,phrase,assets/audio/godlovesme.mp3,,
+godlovesu,God loves you,,faith,phrase,assets/audio/godlovesu.mp3,,
+fatherlovesme,My Father loves me,,faith,phrase,assets/audio/fatherlovesme.mp3,,
+miracleworkinggod,Miracle-working God,,faith,word,assets/audio/miracleworkinggod.mp3,,
+godblesskirike,God bless Kirike,,faith,phrase,assets/audio/godblesskirike.mp3,,
+gen,Genesis,,bible,word,assets/audio/gen.mp3,,
+exodus,Exodus,,bible,word,assets/audio/exodus.mp3,,
+leveticus,Leviticus,,bible,word,assets/audio/leveticus.mp3,,
+deut,Deuteronomy,,bible,word,assets/audio/deut.mp3,,
+joshua,Joshua,,bible,word,assets/audio/joshua.mp3,,
+judges,Judges,,bible,word,assets/audio/judges.mp3,,
+ruth,Ruth,,bible,word,assets/audio/ruth.mp3,,
+first_sam,1 Samuel,,bible,word,assets/audio/first_sam.mp3,,
+second_sam,2 Samuel,,bible,word,assets/audio/second_sam.mp3,,
+first_kings,1 Kings,,bible,word,assets/audio/first_kings.mp3,,
+second_kings,2 Kings,,bible,word,assets/audio/second_kings.mp3,,
+first_chron,1 Chronicles,,bible,word,assets/audio/first_chron.mp3,,
+second_chron,2 Chronicles,,bible,word,assets/audio/second_chron.mp3,,
+ezra,Ezra,,bible,word,assets/audio/ezra.mp3,,
+nehemiah,Nehemiah,,bible,word,assets/audio/nehemiah.mp3,,
+esther,Esther,,bible,word,assets/audio/esther.mp3,,
+job,Job,,bible,word,assets/audio/job.mp3,,
+psalms,Psalms,,bible,word,assets/audio/psalms.mp3,,
+proverbs,Proverbs,,bible,word,assets/audio/proverbs.mp3,,assets/images/proverbs.jpg
+ecc,Ecclesiastes,,bible,word,assets/audio/ecc.mp3,,
+songsofsolomon,Song of Solomon,,bible,phrase,assets/audio/songsofsolomon.mp3,,
+isiah,Isaiah,,bible,word,assets/audio/isiah.mp3,,
+jeremiah,Jeremiah,,bible,word,assets/audio/jeremiah.mp3,,
+lamentations,Lamentations,,bible,word,assets/audio/lamentations.mp3,,
+ezekiel,Ezekiel,,bible,word,assets/audio/ezekiel.mp3,,
+daniel,Daniel,,bible,word,assets/audio/daniel.mp3,,
+hosea,Hosea,,bible,word,assets/audio/hosea.mp3,,
+joel,Joel,,bible,word,assets/audio/joel.mp3,,
+amos,Amos,,bible,word,assets/audio/amos.mp3,,
+obediah,Obadiah,,bible,word,assets/audio/obediah.mp3,,
+jonah,Jonah,,bible,word,assets/audio/jonah.mp3,,
+micah,Micah,,bible,word,assets/audio/micah.mp3,,
+nahum,Nahum,,bible,word,assets/audio/nahum.mp3,,
+habakuk,Habakkuk,,bible,word,assets/audio/habakuk.mp3,,
+zephiniah,Zephaniah,,bible,word,assets/audio/zephiniah.mp3,,
+haggai,Haggai,,bible,word,assets/audio/haggai.mp3,,
+zachariah,Zechariah,,bible,word,assets/audio/zachariah.mp3,,
+malachai,Malachi,,bible,word,assets/audio/malachai.mp3,,
+matt,Matthew,,bible,word,assets/audio/matt.mp3,,
+mark,Mark,,bible,word,assets/audio/mark.mp3,,
+luke,Luke,,bible,word,assets/audio/luke.mp3,,
+john,John,,bible,word,assets/audio/john.mp3,,
+acts,Acts,,bible,word,assets/audio/acts.mp3,,
+romans,Romans,,bible,word,assets/audio/romans.mp3,,
+first_corin,1 Corinthians,,bible,word,assets/audio/first_corin.mp3,,
+second_corin,2 Corinthians,,bible,word,assets/audio/second_corin.mp3,,
+galatians,Galatians,,bible,word,assets/audio/galatians.mp3,,
+ephisians,Ephesians,,bible,word,assets/audio/ephisians.mp3,,
+philippians,Philippians,,bible,word,assets/audio/philippians.mp3,,
+colossians,Colossians,,bible,word,assets/audio/colossians.mp3,,
+first_thess,1 Thessalonians,,bible,word,assets/audio/first_thess.mp3,,
+second_thess,2 Thessalonians,,bible,word,assets/audio/second_thess.mp3,,
+first_tim,1 Timothy,,bible,word,assets/audio/first_tim.mp3,,
+second_tim,2 Timothy,,bible,word,assets/audio/second_tim.mp3,,
+titus,Titus,,bible,word,assets/audio/titus.mp3,,
+philemon,Philemon,,bible,word,assets/audio/philemon.mp3,,
+hebrew,Hebrews,,bible,word,assets/audio/hebrew.mp3,,
+james,James,,bible,word,assets/audio/james.mp3,,
+first_pet,1 Peter,,bible,word,assets/audio/first_pet.mp3,,
+second_pet,2 Peter,,bible,word,assets/audio/second_pet.mp3,,
+first_john,1 John,,bible,word,assets/audio/first_john.mp3,,
+second_john,2 John,,bible,word,assets/audio/second_john.mp3,,
+third_john,3 John,,bible,word,assets/audio/third_john.mp3,,
+jude,Jude,,bible,word,assets/audio/jude.mp3,,
+revelation,Revelation,,bible,word,assets/audio/revelation.mp3,,
+back_sentence,Back (in a sentence),,body,sentence,assets/audio/back_sentence.mp3,,
+elbow_sentence,Elbow (in a sentence),,body,sentence,assets/audio/elbow_sentence.mp3,,
+bedurinate_sentence,Wetting the bed (in a sentence),,activities,sentence,assets/audio/bedurinate_sentence.mp3,,
+jug_sentence,Jug (in a sentence),,household,sentence,assets/audio/jug_sentence.mp3,,
+washpot_sentence,Washing pot (in a sentence),,household,sentence,assets/audio/washpot_sentence.mp3,,
+schooldoor_sentence,School door (in a sentence),,education,sentence,assets/audio/schooldoor_sentence.mp3,,
+study_sentence,Study (in a sentence),,education,sentence,assets/audio/study_sentence.mp3,,

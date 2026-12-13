@@ -1,0 +1,34 @@
+rules_version = '2';
+
+// Kirikeni Okwèin Firestore rules. Deploy with: firebase deploy --only firestore:rules
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function isEditor() {
+      return signedIn() && exists(/databases/$(database)/documents/editors/$(request.auth.uid));
+    }
+
+    // Each learner's progress: only they can read or write it.
+    match /users/{uid} {
+      allow read, write: if signedIn() && request.auth.uid == uid;
+    }
+
+    // Approved editors. Add a document with the editor's user ID in the Firebase
+    // console (Authentication shows the ID). Nobody can grant themselves access.
+    match /editors/{uid} {
+      allow read: if signedIn() && request.auth.uid == uid;
+      allow write: if false;
+    }
+
+    // Content corrections that every copy of the app downloads.
+    match /content_overrides/{itemId} {
+      allow read: if true;
+      allow write: if isEditor()
+                   && request.resource.data.updatedAt is number
+                   && (!('kirikeni' in request.resource.data) || request.resource.data.kirikeni.size() < 200)
+                   && (!('english' in request.resource.data) || request.resource.data.english.size() < 200)
+                   && (!('note' in request.resource.data) || request.resource.data.note.size() < 1000);
+    }
+  }
+}
