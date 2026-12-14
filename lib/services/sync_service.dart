@@ -37,7 +37,10 @@ class SyncService extends ChangeNotifier {
       final changed = u?.uid != user?.uid;
       user = u;
       notifyListeners();
-      if (u != null && changed) syncNow();
+      if (u != null && changed) {
+        _reportLearnerToBackend(u);
+        syncNow();
+      }
     });
     state.addListener(_onLocalChange);
   }
@@ -103,9 +106,9 @@ class SyncService extends ChangeNotifier {
 
   /// Sends a lightweight learner registration/progress heartbeat to the CMS backend
   /// so admins can see total registered users and active learners in the dashboard.
-  Future<void> _reportLearnerToBackend() async {
-    final api = SubscriptionConfig.contentApiUrl.trim();
-    final u = user;
+  Future<void> _reportLearnerToBackend([User? target]) async {
+    final api = SubscriptionConfig.effectiveContentApiUrl;
+    final u = target ?? user;
     if (api.isEmpty || u == null) return;
     try {
       final base = api.replaceAll(RegExp(r'/$'), '');
@@ -116,7 +119,7 @@ class SyncService extends ChangeNotifier {
             body: jsonEncode({
               'uid': u.uid,
               'email': u.email ?? '',
-              'name': state.learnerName,
+              'name': state.learnerName.isNotEmpty ? state.learnerName : (u.displayName ?? ''),
               'platform': kIsWeb ? 'web' : defaultTargetPlatform.name,
               'xp': state.xp,
               'completedLessonsCount': state.completedLessons.length,
@@ -125,15 +128,19 @@ class SyncService extends ChangeNotifier {
             }),
           )
           .timeout(const Duration(seconds: 6));
-    } catch (_) {
-      // Non-critical telemetry; never block Firestore sync.
+    } catch (e) {
+      debugPrint('Learner backend sync skipped: $e');
     }
   }
 
   /// Returns null on success, or a message to show the learner.
   Future<String?> _auth(Future<UserCredential> Function() call, String event) async {
     try {
-      await call();
+      final cred = await call();
+      if (cred.user != null) {
+        user = cred.user;
+        _reportLearnerToBackend(cred.user);
+      }
       Cloud.log(event);
       return null;
     } on FirebaseAuthException catch (e) {

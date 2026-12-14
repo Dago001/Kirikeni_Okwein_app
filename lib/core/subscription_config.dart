@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart';
+
 /// Central configuration for Kirikeni Okwèin 2.0 subscriptions and billing.
 ///
 /// Edit the placeholder prices below whenever you finalize your NGN / USD pricing.
@@ -33,4 +35,12 @@ class SubscriptionConfig {
   static bool get hasWebBilling => billingApiUrl.trim().isNotEmpty;
   static bool get hasMobileBilling =>
       revenueCatAndroidKey.trim().isNotEmpty || revenueCatIosKey.trim().isNotEmpty;
+
+  /// Effective backend API URL: uses `--dart-define=CONTENT_API_URL=...` when provided,
+  /// and automatically falls back to `http://localhost:8787` in local debug builds on web.
+  static String get effectiveContentApiUrl {
+    if (contentApiUrl.trim().isNotEmpty) return contentApiUrl.trim();
+    if (kDebugMode && kIsWeb) return 'http://localhost:8787';
+    return '';
+  }
 }

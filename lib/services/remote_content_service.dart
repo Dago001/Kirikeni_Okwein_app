@@ -22,7 +22,7 @@ class RemoteContentService extends ChangeNotifier {
   String? error;
 
   RemoteContentService(this.content, [this._prefs, String? apiUrl])
-      : apiBaseUrl = (apiUrl ?? SubscriptionConfig.contentApiUrl).trim();
+      : apiBaseUrl = (apiUrl ?? SubscriptionConfig.effectiveContentApiUrl).trim();
 
   bool get configured => apiBaseUrl.isNotEmpty;
 
