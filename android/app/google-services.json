@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "991107405088",
+    "project_id": "kirikeni-okwein-be866",
+    "storage_bucket": "kirikeni-okwein-be866.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:991107405088:android:d676cdfb113b6f89ffb345",
+        "android_client_info": {
+          "package_name": "org.wakirike.kirikeni_okwein"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyApB3vU6IYovviai09Br991q6fqo3fGc0U"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

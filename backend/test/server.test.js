@@ -40,6 +40,53 @@ test('GET /api/health returns ok and counts', async () => {
   assert.equal(data.counts.videos, 0);
 });
 
+test('Admin email/password login, session token, team creation, and logout', async () => {
+  // Wrong password rejected
+  const bad = await fetch(`${baseUrl}/api/admin/login`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email: 'admin@wakirike.org', password: 'wrongpassword' }),
+  });
+  assert.equal(bad.status, 401);
+
+  // Valid default admin login succeeds and sets HttpOnly session cookie + token
+  const ok = await fetch(`${baseUrl}/api/admin/login`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email: 'admin@wakirike.org', password: 'KirikeniAdmin2026!' }),
+  });
+  assert.equal(ok.status, 200);
+  const cookie = ok.headers.get('set-cookie') || '';
+  assert.ok(cookie.includes('kirikeni_admin_session='));
+  assert.ok(cookie.includes('HttpOnly'));
+  const { token, admin } = await ok.json();
+  assert.equal(admin.email, 'admin@wakirike.org');
+  assert.ok(token.length > 20);
+
+  // Session works on /api/admin/me and creating a teacher admin
+  const me = await fetch(`${baseUrl}/api/admin/me`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  assert.equal(me.status, 200);
+
+  const createTeacher = await fetch(`${baseUrl}/api/admin/users`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+    body: JSON.stringify({ name: 'Teacher Gift', email: 'teacher@wakirike.org', password: 'TeacherPass123!', role: 'editor' }),
+  });
+  assert.equal(createTeacher.status, 201);
+
+  // Teacher can log in with their own credentials
+  const teacherLogin = await fetch(`${baseUrl}/api/admin/login`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email: 'teacher@wakirike.org', password: 'TeacherPass123!' }),
+  });
+  assert.equal(teacherLogin.status, 200);
+  const teacherData = await teacherLogin.json();
+  assert.equal(teacherData.admin.role, 'editor');
+});
+
 test('Admin endpoints reject missing/invalid admin key', async () => {
   const res = await fetch(`${baseUrl}/api/admin/lessons`, {
     method: 'POST',

@@ -2,9 +2,12 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 
+import { hashPassword } from './auth.js';
+
 const DEFAULT_DB = {
   version: 1,
   updatedAt: 0,
+  admins: [],
   topics: [],
   lessons: [],
   items: [],
@@ -38,6 +41,7 @@ export class ContentStore {
       return {
         ...structuredClone(DEFAULT_DB),
         ...raw,
+        admins: raw.admins ?? [],
         subscriptions: raw.subscriptions ?? {},
       };
     } catch {
@@ -203,6 +207,75 @@ export class ContentStore {
     this.db.videos = this.db.videos.filter((v) => v.id !== id);
     if (this.db.videos.length !== before) this._save();
     return this.db.videos.length !== before;
+  }
+
+  ensureDefaultAdmin(email, password) {
+    if (this.db.admins.length > 0) return this.db.admins[0];
+    return this.createAdmin({
+      email,
+      password,
+      name: 'Super Admin',
+      role: 'superadmin',
+    });
+  }
+
+  findAdminByEmail(email) {
+    const normalized = String(email || '').trim().toLowerCase();
+    return this.db.admins.find((a) => a.email === normalized) || null;
+  }
+
+  findAdminById(id) {
+    return this.db.admins.find((a) => a.id === id) || null;
+  }
+
+  listAdmins() {
+    return this.db.admins.map(({ passwordHash, ...safe }) => safe);
+  }
+
+  createAdmin({ email, password, name = 'Admin', role = 'editor' }) {
+    const normalized = String(email || '').trim().toLowerCase();
+    if (!normalized || !normalized.includes('@')) {
+      throw new Error('Valid email is required');
+    }
+    if (!password || String(password).length < 6) {
+      throw new Error('Password must be at least 6 characters');
+    }
+    if (this.findAdminByEmail(normalized)) {
+      throw new Error('An admin with this email already exists');
+    }
+    const admin = {
+      id: `adm_${crypto.randomBytes(4).toString('hex')}`,
+      email: normalized,
+      name: String(name || 'Admin').trim(),
+      role: role === 'superadmin' ? 'superadmin' : 'editor',
+      passwordHash: hashPassword(password),
+      createdAt: Date.now(),
+    };
+    this.db.admins.push(admin);
+    this._save();
+    const { passwordHash, ...safe } = admin;
+    return safe;
+  }
+
+  updateAdminPassword(id, newPassword) {
+    if (!newPassword || String(newPassword).length < 6) {
+      throw new Error('New password must be at least 6 characters');
+    }
+    const admin = this.findAdminById(id);
+    if (!admin) return false;
+    admin.passwordHash = hashPassword(newPassword);
+    this._save();
+    return true;
+  }
+
+  deleteAdmin(id) {
+    if (this.db.admins.length <= 1) {
+      throw new Error('Cannot delete the last remaining admin account');
+    }
+    const before = this.db.admins.length;
+    this.db.admins = this.db.admins.filter((a) => a.id !== id);
+    if (this.db.admins.length !== before) this._save();
+    return this.db.admins.length !== before;
   }
 
   setSubscription(uid, data) {

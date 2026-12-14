@@ -6,6 +6,9 @@ import { fileURLToPath } from 'node:url';
 
 import { ContentStore } from './storage.js';
 import { parseMultipart } from './multipart.js';
+import { parseCookies, signSessionToken, verifyPassword, verifySessionToken } from './auth.js';
+
+const SESSION_COOKIE = 'kirikeni_admin_session';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DEFAULT_ROOT = path.resolve(__dirname, '..');
@@ -31,11 +34,15 @@ const MIME_BY_EXT = {
 export function createBackendServer(options = {}) {
   const rootDir = options.rootDir || DEFAULT_ROOT;
   const adminKey = options.adminKey || process.env.ADMIN_API_KEY || 'kirikeni-admin-dev';
+  const sessionSecret = options.sessionSecret || process.env.ADMIN_SESSION_SECRET || `session_${adminKey}`;
+  const defaultAdminEmail = options.defaultAdminEmail || process.env.ADMIN_EMAIL || 'admin@wakirike.org';
+  const defaultAdminPassword = options.defaultAdminPassword || process.env.ADMIN_PASSWORD || 'KirikeniAdmin2026!';
   const paystackSecret = options.paystackSecret || process.env.PAYSTACK_SECRET_KEY || '';
   const stripeWebhookSecret = options.stripeWebhookSecret || process.env.STRIPE_WEBHOOK_SECRET || '';
   const revenuecatSecret = options.revenuecatSecret || process.env.REVENUECAT_WEBHOOK_SECRET || '';
   const maxUploadBytes = options.maxUploadBytes || 250 * 1024 * 1024; // 250 MB
   const store = new ContentStore(rootDir);
+  store.ensureDefaultAdmin(defaultAdminEmail, defaultAdminPassword);
   const adminHtmlPath = path.join(DEFAULT_ROOT, 'public', 'admin.html');
 
   const server = http.createServer(async (req, res) => {
@@ -214,10 +221,72 @@ export function createBackendServer(options = {}) {
         return;
       }
 
+      // ---- Admin Auth (Login / Logout) --------------------------------
+      if (req.method === 'POST' && pathname === '/api/admin/login') {
+        const body = await readJson(req);
+        const admin = store.findAdminByEmail(body.email);
+        if (!admin || !verifyPassword(body.password, admin.passwordHash)) {
+          sendJson(res, 401, { error: 'Invalid email or password.' });
+          return;
+        }
+        const safe = { id: admin.id, email: admin.email, name: admin.name, role: admin.role };
+        const token = signSessionToken(safe, sessionSecret);
+        res.setHeader('Set-Cookie', `${SESSION_COOKIE}=${encodeURIComponent(token)}; HttpOnly; SameSite=Lax; Path=/; Max-Age=86400`);
+        sendJson(res, 200, { token, admin: safe });
+        return;
+      }
+
+      if (req.method === 'POST' && pathname === '/api/admin/logout') {
+        res.setHeader('Set-Cookie', `${SESSION_COOKIE}=; HttpOnly; SameSite=Lax; Path=/; Max-Age=0`);
+        sendJson(res, 200, { loggedOut: true });
+        return;
+      }
+
       // ---- Admin CMS Protected Endpoints ------------------------------
       if (pathname.startsWith('/api/admin/')) {
-        if (!isAdminAuthorized(req, adminKey)) {
-          sendJson(res, 401, { error: 'Unauthorized. Provide X-Admin-Key header or Bearer token.' });
+        const currentAdmin = authenticateAdmin(req, adminKey, sessionSecret, store);
+        if (!currentAdmin) {
+          sendJson(res, 401, { error: 'Unauthorized. Please sign in as an admin.' });
+          return;
+        }
+
+        if (req.method === 'GET' && pathname === '/api/admin/me') {
+          sendJson(res, 200, { admin: currentAdmin });
+          return;
+        }
+
+        if (req.method === 'GET' && pathname === '/api/admin/users') {
+          sendJson(res, 200, { admins: store.listAdmins() });
+          return;
+        }
+
+        if (req.method === 'POST' && pathname === '/api/admin/users') {
+          const body = await readJson(req);
+          const created = store.createAdmin(body);
+          sendJson(res, 201, { admin: created });
+          return;
+        }
+
+        if (req.method === 'DELETE' && pathname.startsWith('/api/admin/users/')) {
+          const id = decodeURIComponent(pathname.slice('/api/admin/users/'.length));
+          const deleted = store.deleteAdmin(id);
+          sendJson(res, deleted ? 200 : 404, { deleted, id });
+          return;
+        }
+
+        if (req.method === 'POST' && pathname === '/api/admin/change-password') {
+          const body = await readJson(req);
+          if (!currentAdmin.id || currentAdmin.id === 'api-key') {
+            sendJson(res, 400, { error: 'Sign in with an admin account to change password.' });
+            return;
+          }
+          const full = store.findAdminById(currentAdmin.id);
+          if (!full || !verifyPassword(body.currentPassword, full.passwordHash)) {
+            sendJson(res, 401, { error: 'Current password is incorrect.' });
+            return;
+          }
+          store.updateAdminPassword(full.id, body.newPassword);
+          sendJson(res, 200, { updated: true });
           return;
         }
 
@@ -304,10 +373,19 @@ function setCors(res) {
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization, X-Admin-Key');
 }
 
-function isAdminAuthorized(req, adminKey) {
+function authenticateAdmin(req, adminKey, sessionSecret, store) {
   const headerKey = req.headers['x-admin-key'];
-  const bearer = String(req.headers.authorization || '').replace(/^Bearer\s+/i, '');
-  return headerKey === adminKey || bearer === adminKey;
+  const bearer = String(req.headers.authorization || '').replace(/^Bearer\s+/i, '').trim();
+  if (headerKey === adminKey || bearer === adminKey) {
+    return { id: 'api-key', email: 'api-key@wakirike.org', name: 'API Key', role: 'superadmin' };
+  }
+  const cookies = parseCookies(req.headers.cookie);
+  const token = bearer || cookies[SESSION_COOKIE] || '';
+  const payload = verifySessionToken(token, sessionSecret);
+  if (!payload || !payload.id) return null;
+  const full = store.findAdminById(payload.id);
+  if (!full) return null;
+  return { id: full.id, email: full.email, name: full.name, role: full.role };
 }
 
 function detectMediaKind(explicitKind, mimeType, filename) {
@@ -408,7 +486,8 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   const { server } = createBackendServer();
   server.listen(port, () => {
     console.log(`Kirikeni Okwèin Backend & Admin CMS running on http://localhost:${port}`);
-    console.log(`  Admin CMS : http://localhost:${port}/admin`);
+    console.log(`  Admin Login: http://localhost:${port}/admin`);
     console.log(`  Content API: http://localhost:${port}/api/content`);
+    console.log(`  Default Admin: ${process.env.ADMIN_EMAIL || 'admin@wakirike.org'} / ${process.env.ADMIN_PASSWORD ? '(from env)' : 'KirikeniAdmin2026!'}`);
   });
 }
