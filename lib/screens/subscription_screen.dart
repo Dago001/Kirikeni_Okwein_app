@@ -92,16 +92,6 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
     }
   }
 
-  void _activateSandbox() {
-    context.read<SubscriptionService>().activateSandboxPlan(_selected);
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('${_selected.label} unlocked in Preview mode.')),
-    );
-    if (widget.lockedLesson != null) {
-      Navigator.pop(context, true);
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     final state = context.watch<AppState>();
@@ -216,29 +206,6 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                           : 'Subscribe · ${_priceFor(_selected)}',
                     ),
             ),
-            if (!subs.liveBillingReady) ...[
-              const SizedBox(height: 12),
-              Card(
-                color: context.colors.secondaryContainer.withValues(alpha: .5),
-                child: Padding(
-                  padding: const EdgeInsets.all(14),
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                    const Text('Preview / Sandbox mode', style: TextStyle(fontWeight: FontWeight.w800)),
-                    const SizedBox(height: 4),
-                    Text(
-                      'Live Paystack, Stripe, and Store keys are not attached yet. You can activate the selected plan locally to test unlocking all lessons.',
-                      style: TextStyle(fontSize: 12, color: context.colors.onSurfaceVariant),
-                    ),
-                    const SizedBox(height: 10),
-                    OutlinedButton.icon(
-                      onPressed: _activateSandbox,
-                      icon: const Icon(Icons.science_outlined),
-                      label: Text('Test ${_selected.label} locally'),
-                    ),
-                  ]),
-                ),
-              ),
-            ],
             const SizedBox(height: 10),
             Center(
               child: TextButton(

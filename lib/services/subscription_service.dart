@@ -1,7 +1,9 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
+import 'package:http/http.dart' as http;
 import 'package:url_launcher/url_launcher.dart';
 
 import '../core/subscription_config.dart';
@@ -52,6 +54,30 @@ class SubscriptionService extends ChangeNotifier {
     _started = true;
     sync.addListener(_onAuthChanged);
     _onAuthChanged();
+    if (kIsWeb) {
+      _verifyPaystackReturn();
+    }
+  }
+
+  /// Automatically verifies a Paystack payment when Paystack redirects back to the web app
+  /// with `?reference=...` or `?trxref=...` in the URL.
+  Future<void> _verifyPaystackReturn() async {
+    final ref = Uri.base.queryParameters['reference'] ?? Uri.base.queryParameters['trxref'];
+    if (ref == null || ref.trim().isEmpty) return;
+    try {
+      final verifyUri = Uri.parse('${Uri.base.origin}/.netlify/functions/paystack-verify')
+          .replace(queryParameters: {'reference': ref.trim()});
+      final res = await http.get(verifyUri).timeout(const Duration(seconds: 15));
+      if (res.statusCode != 200) return;
+      final data = jsonDecode(res.body) as Map<String, dynamic>;
+      if (data['verified'] == true) {
+        state.setSubscription(SubscriptionStatus.fromJson(data));
+        Cloud.log('paystack_verified', {'plan': data['plan'] ?? 'annual'});
+        notifyListeners();
+      }
+    } catch (e) {
+      debugPrint('Paystack return verification skipped: $e');
+    }
   }
 
   void _onAuthChanged() {
@@ -115,15 +141,12 @@ class SubscriptionService extends ChangeNotifier {
     }
   }
 
-  /// Starts Monthly or Annual checkout on `https://okwein.wakirike.org` via Paystack or Stripe.
+  /// Starts Monthly or Annual checkout on web via Paystack (Netlify Function) or Stripe.
   Future<String?> startWebCheckout({
     required SubscriptionPlan plan,
     required WebPaymentGateway gateway,
   }) async {
     if (plan == SubscriptionPlan.free) return null;
-    if (!SubscriptionConfig.hasWebBilling) {
-      return 'Live web checkout is not connected yet. Use Preview mode below to test unlocking lessons.';
-    }
     final user = sync.user;
     if (user == null) {
       return 'Sign in first so your subscription is saved to your account.';
@@ -132,6 +155,34 @@ class SubscriptionService extends ChangeNotifier {
     error = null;
     notifyListeners();
     try {
+      if (gateway == WebPaymentGateway.paystack) {
+        final endpoint = Uri.parse('${Uri.base.origin}/.netlify/functions/paystack-checkout');
+        final res = await http
+            .post(
+              endpoint,
+              headers: {'Content-Type': 'application/json'},
+              body: jsonEncode({
+                'plan': plan.name,
+                'uid': user.uid,
+                'email': user.email ?? '',
+                'callbackUrl': Uri.base.origin,
+              }),
+            )
+            .timeout(const Duration(seconds: 20));
+        final data = jsonDecode(res.body) as Map<String, dynamic>;
+        if (res.statusCode != 200 || data['authorization_url'] == null) {
+          return (data['error'] as String?) ?? 'Could not start Paystack checkout.';
+        }
+        final checkoutUrl = Uri.parse(data['authorization_url'] as String);
+        Cloud.log('checkout_start', {'provider': 'paystack', 'plan': plan.name});
+        final ok = await launchUrl(checkoutUrl, webOnlyWindowName: '_self');
+        if (!ok) return 'Could not open Paystack checkout. Please try again.';
+        return null;
+      }
+
+      if (!SubscriptionConfig.hasWebBilling) {
+        return 'Stripe checkout is not configured yet. Please select Paystack (₦) to subscribe.';
+      }
       final base = SubscriptionConfig.billingApiUrl.replaceAll(RegExp(r'/$'), '');
       final uri = Uri.parse('$base/createCheckout').replace(queryParameters: {
         'provider': gateway.name,
