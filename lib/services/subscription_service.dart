@@ -14,11 +14,11 @@ import 'sync_service.dart';
 
 enum WebPaymentGateway {
   paystack,
-  stripe;
+  flutterwave;
 
   String get label => switch (this) {
-        WebPaymentGateway.paystack => 'Paystack (NGN)',
-        WebPaymentGateway.stripe => 'Stripe (USD)',
+        WebPaymentGateway.paystack => 'Paystack (₦)',
+        WebPaymentGateway.flutterwave => 'Flutterwave (₦)',
       };
 }
 
@@ -55,28 +55,42 @@ class SubscriptionService extends ChangeNotifier {
     sync.addListener(_onAuthChanged);
     _onAuthChanged();
     if (kIsWeb) {
-      _verifyPaystackReturn();
+      _verifyCheckoutReturn();
     }
   }
 
-  /// Automatically verifies a Paystack payment when Paystack redirects back to the web app
-  /// with `?reference=...` or `?trxref=...` in the URL.
-  Future<void> _verifyPaystackReturn() async {
-    final ref = Uri.base.queryParameters['reference'] ?? Uri.base.queryParameters['trxref'];
-    if (ref == null || ref.trim().isEmpty) return;
+  /// Automatically verifies a Paystack or Flutterwave payment when the gateway
+  /// redirects back to the web app after checkout.
+  Future<void> _verifyCheckoutReturn() async {
+    final params = Uri.base.queryParameters;
+    final flwTxId = params['transaction_id'];
+    final flwStatus = params['status'];
+    final paystackRef = params['reference'] ?? params['trxref'];
+
+    Uri? verifyUri;
+    String? provider;
+    if (flwTxId != null && flwTxId.trim().isNotEmpty && (flwStatus == null || flwStatus == 'successful' || flwStatus == 'completed')) {
+      verifyUri = Uri.parse('${Uri.base.origin}/.netlify/functions/flutterwave-verify')
+          .replace(queryParameters: {'transaction_id': flwTxId.trim()});
+      provider = 'flutterwave';
+    } else if (paystackRef != null && paystackRef.trim().isNotEmpty) {
+      verifyUri = Uri.parse('${Uri.base.origin}/.netlify/functions/paystack-verify')
+          .replace(queryParameters: {'reference': paystackRef.trim()});
+      provider = 'paystack';
+    }
+    if (verifyUri == null) return;
+
     try {
-      final verifyUri = Uri.parse('${Uri.base.origin}/.netlify/functions/paystack-verify')
-          .replace(queryParameters: {'reference': ref.trim()});
       final res = await http.get(verifyUri).timeout(const Duration(seconds: 15));
       if (res.statusCode != 200) return;
       final data = jsonDecode(res.body) as Map<String, dynamic>;
       if (data['verified'] == true) {
         state.setSubscription(SubscriptionStatus.fromJson(data));
-        Cloud.log('paystack_verified', {'plan': data['plan'] ?? 'annual'});
+        Cloud.log('${provider}_verified', {'plan': data['plan'] ?? 'annual'});
         notifyListeners();
       }
     } catch (e) {
-      debugPrint('Paystack return verification skipped: $e');
+      debugPrint('$provider return verification skipped: $e');
     }
   }
 
@@ -141,7 +155,7 @@ class SubscriptionService extends ChangeNotifier {
     }
   }
 
-  /// Starts Monthly or Annual checkout on web via Paystack (Netlify Function) or Stripe.
+  /// Starts Monthly or Annual checkout on web via Paystack or Flutterwave (Netlify Functions).
   Future<String?> startWebCheckout({
     required SubscriptionPlan plan,
     required WebPaymentGateway gateway,
@@ -155,45 +169,30 @@ class SubscriptionService extends ChangeNotifier {
     error = null;
     notifyListeners();
     try {
-      if (gateway == WebPaymentGateway.paystack) {
-        final endpoint = Uri.parse('${Uri.base.origin}/.netlify/functions/paystack-checkout');
-        final res = await http
-            .post(
-              endpoint,
-              headers: {'Content-Type': 'application/json'},
-              body: jsonEncode({
-                'plan': plan.name,
-                'uid': user.uid,
-                'email': user.email ?? '',
-                'callbackUrl': Uri.base.origin,
-              }),
-            )
-            .timeout(const Duration(seconds: 20));
-        final data = jsonDecode(res.body) as Map<String, dynamic>;
-        if (res.statusCode != 200 || data['authorization_url'] == null) {
-          return (data['error'] as String?) ?? 'Could not start Paystack checkout.';
-        }
-        final checkoutUrl = Uri.parse(data['authorization_url'] as String);
-        Cloud.log('checkout_start', {'provider': 'paystack', 'plan': plan.name});
-        final ok = await launchUrl(checkoutUrl, webOnlyWindowName: '_self');
-        if (!ok) return 'Could not open Paystack checkout. Please try again.';
-        return null;
+      final fnName = gateway == WebPaymentGateway.paystack ? 'paystack-checkout' : 'flutterwave-checkout';
+      final endpoint = Uri.parse('${Uri.base.origin}/.netlify/functions/$fnName');
+      final res = await http
+          .post(
+            endpoint,
+            headers: {'Content-Type': 'application/json'},
+            body: jsonEncode({
+              'plan': plan.name,
+              'currency': 'NGN',
+              'uid': user.uid,
+              'email': user.email ?? '',
+              'name': state.learnerName.isNotEmpty ? state.learnerName : (user.displayName ?? 'Kirikeni Learner'),
+              'callbackUrl': Uri.base.origin,
+            }),
+          )
+          .timeout(const Duration(seconds: 20));
+      final data = jsonDecode(res.body) as Map<String, dynamic>;
+      if (res.statusCode != 200 || data['authorization_url'] == null) {
+        return (data['error'] as String?) ?? 'Could not start ${gateway.label} checkout.';
       }
-
-      if (!SubscriptionConfig.hasWebBilling) {
-        return 'Stripe checkout is not configured yet. Please select Paystack (₦) to subscribe.';
-      }
-      final base = SubscriptionConfig.billingApiUrl.replaceAll(RegExp(r'/$'), '');
-      final uri = Uri.parse('$base/createCheckout').replace(queryParameters: {
-        'provider': gateway.name,
-        'plan': plan.name,
-        'uid': user.uid,
-        if (user.email != null) 'email': user.email!,
-        'returnUrl': '${SubscriptionConfig.webOrigin}/?checkout=success',
-      });
-      final ok = await launchUrl(uri, mode: LaunchMode.externalApplication);
-      if (!ok) return 'Could not open checkout page. Please try again.';
+      final checkoutUrl = Uri.parse(data['authorization_url'] as String);
       Cloud.log('checkout_start', {'provider': gateway.name, 'plan': plan.name});
+      final ok = await launchUrl(checkoutUrl, webOnlyWindowName: '_self');
+      if (!ok) return 'Could not open ${gateway.label} checkout. Please try again.';
       return null;
     } catch (e, st) {
       Cloud.reportError(e, st, reason: 'web checkout');

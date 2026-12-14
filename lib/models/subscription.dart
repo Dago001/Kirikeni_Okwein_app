@@ -42,6 +42,7 @@ class SubscriptionStatus {
 
   String get providerLabel => switch (provider) {
         'paystack' => 'Paystack (Web)',
+        'flutterwave' => 'Flutterwave (Web)',
         'stripe' => 'Stripe (Web)',
         'google_play' => 'Google Play',
         'app_store' => 'App Store',

@@ -38,6 +38,7 @@ export function createBackendServer(options = {}) {
   const defaultAdminEmail = options.defaultAdminEmail || process.env.ADMIN_EMAIL || 'admin@wakirike.org';
   const defaultAdminPassword = options.defaultAdminPassword || process.env.ADMIN_PASSWORD || 'KirikeniAdmin2026!';
   const paystackSecret = options.paystackSecret || process.env.PAYSTACK_SECRET_KEY || '';
+  const flutterwaveWebhookHash = options.flutterwaveWebhookHash || process.env.FLUTTERWAVE_WEBHOOK_HASH || '';
   const stripeWebhookSecret = options.stripeWebhookSecret || process.env.STRIPE_WEBHOOK_SECRET || '';
   const revenuecatSecret = options.revenuecatSecret || process.env.REVENUECAT_WEBHOOK_SECRET || '';
   const maxUploadBytes = options.maxUploadBytes || 250 * 1024 * 1024; // 250 MB
@@ -193,6 +194,52 @@ export function createBackendServer(options = {}) {
           const existing = store.getSubscription(uid);
           store.setSubscription(uid, { ...existing, willRenew: false });
           store.logAudit({ actor: 'webhook:paystack', action: 'subscription_cancelled', target: email || uid });
+        }
+        sendJson(res, 200, { received: true });
+        return;
+      }
+
+      if (req.method === 'POST' && pathname === '/api/billing/webhooks/flutterwave') {
+        if (flutterwaveWebhookHash && req.headers['verif-hash'] !== flutterwaveWebhookHash) {
+          sendJson(res, 401, { error: 'Invalid Flutterwave webhook signature' });
+          return;
+        }
+        const raw = await readBody(req, 2 * 1024 * 1024);
+        const payload = JSON.parse(raw.toString('utf8'));
+        const event = payload.event;
+        const data = payload.data || {};
+        const meta = payload.meta_data || data.meta || {};
+        const uid = meta.uid;
+        const email = data.customer?.email || '';
+        const plan = meta.plan === 'monthly' ? 'monthly' : 'annual';
+        if (uid && event === 'charge.completed' && data.status === 'successful') {
+          const days = plan === 'annual' ? 365 : 30;
+          store.setSubscription(uid, {
+            plan,
+            active: true,
+            expiresAt: Date.now() + days * 86400_000,
+            provider: 'flutterwave',
+            willRenew: true,
+          });
+          const amount = Number(data.amount || (plan === 'annual' ? 20000 : 2500));
+          const currency = String(data.currency || 'NGN').toUpperCase();
+          store.recordPayment({
+            reference: data.tx_ref || `FLW-${Date.now()}`,
+            uid,
+            email,
+            learnerName: data.customer?.name || '',
+            amount,
+            currency,
+            plan,
+            provider: 'flutterwave',
+            status: 'succeeded',
+          });
+          store.logAudit({
+            actor: 'webhook:flutterwave',
+            action: 'payment_received',
+            target: email || uid,
+            details: `${plan} plan · ${amount} ${currency}`,
+          });
         }
         sendJson(res, 200, { received: true });
         return;

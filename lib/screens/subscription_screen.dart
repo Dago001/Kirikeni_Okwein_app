@@ -28,7 +28,7 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
   String? _statusMessage;
 
   String _priceFor(SubscriptionPlan plan) {
-    final useNgn = kIsWeb && _gateway == WebPaymentGateway.paystack;
+    const useNgn = kIsWeb;
     return switch (plan) {
       SubscriptionPlan.monthly => useNgn ? SubscriptionConfig.monthlyNgnLabel : SubscriptionConfig.monthlyUsdLabel,
       SubscriptionPlan.annual => useNgn ? SubscriptionConfig.annualNgnLabel : SubscriptionConfig.annualUsdLabel,
@@ -163,7 +163,7 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
               SegmentedButton<WebPaymentGateway>(
                 segments: const [
                   ButtonSegment(value: WebPaymentGateway.paystack, label: Text('Paystack (₦)')),
-                  ButtonSegment(value: WebPaymentGateway.stripe, label: Text('Stripe (\$)')),
+                  ButtonSegment(value: WebPaymentGateway.flutterwave, label: Text('Flutterwave (₦)')),
                 ],
                 selected: {_gateway},
                 onSelectionChanged: (v) => setState(() {
