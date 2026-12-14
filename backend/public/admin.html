@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Kirikeni Okwèin 2.0 · Admin CMS</title>
+  <title>Kirikeni Okwèin 2.0 · Admin Console</title>
   <style>
     :root {
       --bg: #111018;
@@ -15,6 +15,7 @@
       --primary: #8b6eff;
       --primary-hover: #7656f5;
       --success: #2ecc71;
+      --amber: #f59e0b;
       --danger: #ef5350;
     }
     * { box-sizing: border-box; }
@@ -67,20 +68,22 @@
       color: #fff;
       border: none;
       border-radius: 10px;
-      padding: 10px 16px;
+      padding: 9px 14px;
       font-weight: 700;
       cursor: pointer;
       font: inherit;
     }
     button:hover { background: var(--primary-hover); }
     button.secondary { background: var(--surface-2); border: 1px solid var(--border); }
+    button.success { background: var(--success); color: #0b1f13; }
     button.danger { background: var(--danger); }
-    main { max-width: 1120px; margin: 24px auto; padding: 0 20px 60px; }
+    button.sm { padding: 5px 10px; font-size: 12px; border-radius: 8px; }
+    main { max-width: 1200px; margin: 24px auto; padding: 0 20px 60px; }
     .stats {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
       gap: 12px;
-      margin-bottom: 24px;
+      margin-bottom: 20px;
     }
     .stat {
       background: var(--surface);
@@ -88,8 +91,10 @@
       border-radius: 14px;
       padding: 16px;
     }
-    .stat .val { font-size: 28px; font-weight: 900; color: var(--primary); }
-    .stat .lbl { color: var(--muted); font-size: 13px; }
+    .stat .val { font-size: 26px; font-weight: 900; color: var(--primary); }
+    .stat.green .val { color: var(--success); }
+    .stat.amber .val { color: var(--amber); }
+    .stat .lbl { color: var(--muted); font-size: 12px; margin-top: 2px; }
     .tabs { display: flex; gap: 8px; margin-bottom: 20px; flex-wrap: wrap; }
     .tab { background: var(--surface); border: 1px solid var(--border); color: var(--muted); }
     .tab.active { background: var(--primary); color: #fff; border-color: var(--primary); }
@@ -101,6 +106,7 @@
       margin-bottom: 18px;
     }
     .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
     label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 6px; font-weight: 600; }
     .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
     .item-box {
@@ -114,11 +120,13 @@
       display: inline-block;
       background: rgba(139, 110, 255, 0.16);
       color: #c8b8ff;
-      padding: 3px 10px;
+      padding: 2px 9px;
       border-radius: 999px;
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 700;
     }
+    .pill.paid { background: rgba(46, 204, 113, 0.16); color: #6ee7a0; }
+    .pill.free { background: rgba(166, 158, 192, 0.14); color: var(--muted); }
     .error-msg { color: var(--danger); font-size: 13px; margin-top: 10px; font-weight: 600; }
     .toast {
       position: fixed;
@@ -140,8 +148,13 @@
       gap: 12px;
       padding: 12px 0;
       border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
     }
     .list-item:last-child { border-bottom: none; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-weight: 700; font-size: 12px; text-transform: uppercase; letter-spacing: .5px; }
     video { width: 100%; max-width: 360px; border-radius: 10px; margin-top: 8px; }
     .hidden { display: none !important; }
   </style>
@@ -153,7 +166,7 @@
     <form class="auth-card" onsubmit="handleLogin(event)">
       <span class="pill">WAKIRIKE DEVELOPMENT COALITION</span>
       <h1 style="margin-top: 12px;">Kirikeni Okwèin Admin</h1>
-      <p class="sub" style="margin-bottom: 20px;">Sign in to upload lessons, audio, images, and video lessons to the app &amp; website.</p>
+      <p class="sub" style="margin-bottom: 20px;">Sign in to manage users, subscriptions, payments, lessons, and video uploads.</p>
       <div style="margin-bottom: 12px;">
         <label for="loginEmail">Admin Email</label>
         <input id="loginEmail" type="email" required placeholder="admin@wakirike.org" autocomplete="username" />
@@ -162,7 +175,7 @@
         <label for="loginPassword">Password</label>
         <input id="loginPassword" type="password" required placeholder="••••••••" autocomplete="current-password" />
       </div>
-      <button type="submit" style="width: 100%;">Sign in to Admin CMS</button>
+      <button type="submit" style="width: 100%;">Sign in to Admin Console</button>
       <div id="loginError" class="error-msg hidden"></div>
     </form>
   </div>
@@ -171,8 +184,8 @@
   <div id="appView" class="hidden">
     <header>
       <div>
-        <h1>Kirikeni Okwèin 2.0 · Admin CMS</h1>
-        <div class="sub">Upload lessons, audio, images, and video lessons — published live to the app &amp; website</div>
+        <h1>Kirikeni Okwèin 2.0 · Admin Console</h1>
+        <div class="sub">Users, Subscriptions, Payments, Lessons &amp; Video CMS for okwein.wakirike.org, Android &amp; iOS</div>
       </div>
       <div class="row">
         <span id="adminBadge" class="pill"></span>
@@ -182,70 +195,169 @@
     </header>
 
     <main>
+      <!-- TOP EXECUTIVE KPI CARDS -->
       <div class="stats">
+        <div class="stat"><div class="val" id="statUsers">0</div><div class="lbl" id="lblUsers">Registered Users</div></div>
+        <div class="stat green"><div class="val" id="statPaid">0</div><div class="lbl" id="lblPaid">Paid Subscribers</div></div>
+        <div class="stat green"><div class="val" id="statRevNgn">₦0</div><div class="lbl">Total Revenue (NGN)</div></div>
+        <div class="stat amber"><div class="val" id="statRevUsd">$0</div><div class="lbl">Total Revenue (USD)</div></div>
         <div class="stat"><div class="val" id="statLessons">0</div><div class="lbl" id="lblLessons">Total Lessons</div></div>
-        <div class="stat"><div class="val" id="statItems">0</div><div class="lbl" id="lblItems">Total Words / Cards</div></div>
+        <div class="stat"><div class="val" id="statItems">0</div><div class="lbl" id="lblItems">Total Words</div></div>
         <div class="stat"><div class="val" id="statVideos">0</div><div class="lbl" id="lblVideos">Total Videos</div></div>
         <div class="stat"><div class="val" id="statTopics">0</div><div class="lbl" id="lblTopics">Total Topics</div></div>
       </div>
 
       <div class="tabs">
-        <button class="tab active" onclick="showTab('video', this)">Upload Video Lesson</button>
-        <button class="tab" onclick="showTab('lesson', this)">Upload Lesson &amp; Words</button>
-        <button class="tab" onclick="showTab('topic', this)">Create Custom Topic</button>
-        <button class="tab" onclick="showTab('library', this)">Published Content</button>
-        <button class="tab" onclick="showTab('admins', this)">Admins &amp; Security</button>
+        <button class="tab active" onclick="showTab('overview', this)">Overview</button>
+        <button class="tab" onclick="showTab('users', this)">Registered Users</button>
+        <button class="tab" onclick="showTab('payments', this)">Payments &amp; Revenue</button>
+        <button class="tab" onclick="showTab('video', this)">Upload Video</button>
+        <button class="tab" onclick="showTab('lesson', this)">Upload Lesson</button>
+        <button class="tab" onclick="showTab('topic', this)">Create Topic</button>
+        <button class="tab" onclick="showTab('library', this)">All Content</button>
+        <button class="tab" onclick="showTab('admins', this)">Admins &amp; Audit Log</button>
       </div>
 
+      <!-- OVERVIEW TAB -->
+      <section id="tab-overview">
+        <div class="grid-2">
+          <div class="card">
+            <div class="row" style="justify-content: space-between;">
+              <h3 style="margin: 0;">Recent Payments</h3>
+              <a href="/api/admin/export/payments.csv" style="color: var(--primary); font-size: 13px; font-weight: 700;">Export CSV ↓</a>
+            </div>
+            <div id="overviewPayments" style="margin-top: 10px;"></div>
+          </div>
+          <div class="card">
+            <div class="row" style="justify-content: space-between;">
+              <h3 style="margin: 0;">Recent Registered Users</h3>
+              <a href="/api/admin/export/learners.csv" style="color: var(--primary); font-size: 13px; font-weight: 700;">Export CSV ↓</a>
+            </div>
+            <div id="overviewUsers" style="margin-top: 10px;"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- REGISTERED USERS TAB -->
+      <section id="tab-users" class="card hidden">
+        <div class="row" style="justify-content: space-between; margin-bottom: 14px;">
+          <div>
+            <h2 style="margin: 0;">Registered Learners</h2>
+            <div class="sub">Track every signed-in learner, their progress, and active subscription across Web, Android, and iPhone.</div>
+          </div>
+          <a href="/api/admin/export/learners.csv"><button class="secondary" type="button">Export Users CSV</button></a>
+        </div>
+        <div class="grid-2" style="margin-bottom: 14px;">
+          <div><label>Search learners</label><input id="userSearch" placeholder="Search by name, email, or UID..." oninput="renderUsers()" /></div>
+          <div>
+            <label>Filter by plan</label>
+            <select id="userFilter" onchange="renderUsers()">
+              <option value="all">All learners</option>
+              <option value="paid">Paid subscribers only</option>
+              <option value="free">Free plan only</option>
+            </select>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Learner</th>
+                <th>Platform</th>
+                <th>Subscription</th>
+                <th>Progress</th>
+                <th>Last Active</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="usersTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- PAYMENTS & REVENUE TAB -->
+      <section id="tab-payments" class="hidden">
+        <div class="card">
+          <h2 style="margin-top: 0;">Record Offline / Bank-Transfer Payment &amp; Activate Subscription</h2>
+          <p class="sub">Use this when a learner pays via bank transfer, cash, or WDC community sponsorship—it records the payment and unlocks their account immediately.</p>
+          <div class="grid-3">
+            <div><label>Learner Email</label><input id="payEmail" type="email" placeholder="learner@example.com" /></div>
+            <div><label>Learner Name</label><input id="payName" placeholder="e.g. Chidi Okrika" /></div>
+            <div><label>User UID (optional)</label><input id="payUid" placeholder="Auto-linked if blank" /></div>
+          </div>
+          <div class="grid-3" style="margin-top: 12px;">
+            <div>
+              <label>Plan</label>
+              <select id="payPlan">
+                <option value="annual">Annual (365 days)</option>
+                <option value="monthly">Monthly (30 days)</option>
+              </select>
+            </div>
+            <div><label>Amount Paid</label><input id="payAmount" type="number" value="20000" /></div>
+            <div>
+              <label>Currency</label>
+              <select id="payCurrency">
+                <option value="NGN">NGN (₦)</option>
+                <option value="USD">USD ($)</option>
+              </select>
+            </div>
+          </div>
+          <div class="grid-2" style="margin-top: 12px;">
+            <div><label>Payment Reference</label><input id="payRef" placeholder="e.g. BANK-TRF-2026-001" /></div>
+            <div><label>Note (optional)</label><input id="payNote" placeholder="e.g. Verified GTBank transfer" /></div>
+          </div>
+          <div style="margin-top: 14px;">
+            <button class="success" onclick="recordManualPayment()">Record Payment &amp; Unlock Plan</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="row" style="justify-content: space-between; margin-bottom: 12px;">
+            <h2 style="margin: 0;">Payment Transactions</h2>
+            <a href="/api/admin/export/payments.csv"><button class="secondary" type="button">Export Payments CSV</button></a>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Learner</th>
+                  <th>Plan</th>
+                  <th>Amount</th>
+                  <th>Provider</th>
+                  <th>Reference</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="paymentsTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
       <!-- VIDEO UPLOAD TAB -->
-      <section id="tab-video" class="card">
+      <section id="tab-video" class="card hidden">
         <h2>Upload Video Lesson</h2>
         <p class="sub">Upload an MP4/WebM/MOV video file (or enter a YouTube video ID) and link it to any topic.</p>
         <div class="grid-2">
-          <div>
-            <label>Video Title</label>
-            <input id="vidTitle" placeholder="e.g. Lesson 15: Market Greetings" />
-          </div>
-          <div>
-            <label>Linked Topic</label>
-            <select id="vidTopic"></select>
-          </div>
+          <div><label>Video Title</label><input id="vidTitle" placeholder="e.g. Lesson 15: Market Greetings" /></div>
+          <div><label>Linked Topic</label><select id="vidTopic"></select></div>
         </div>
-        <div style="margin-top: 12px;">
-          <label>Description (optional)</label>
-          <input id="vidDesc" placeholder="Short description for learners" />
-        </div>
+        <div style="margin-top: 12px;"><label>Description (optional)</label><input id="vidDesc" placeholder="Short description for learners" /></div>
         <div class="grid-2" style="margin-top: 12px;">
-          <div>
-            <label>Upload Video File (.mp4, .webm, .mov)</label>
-            <input id="vidFile" type="file" accept="video/*" />
-          </div>
-          <div>
-            <label>Optional Thumbnail Image (.jpg, .png)</label>
-            <input id="vidThumb" type="file" accept="image/*" />
-          </div>
+          <div><label>Upload Video File (.mp4, .webm, .mov)</label><input id="vidFile" type="file" accept="video/*" /></div>
+          <div><label>Optional Thumbnail Image (.jpg, .png)</label><input id="vidThumb" type="file" accept="image/*" /></div>
         </div>
-        <div style="margin-top: 12px;">
-          <label>Or YouTube Video ID (if not uploading a file)</label>
-          <input id="vidYoutube" placeholder="e.g. dQw4w9WgXcQ" />
-        </div>
-        <div style="margin-top: 16px;">
-          <button onclick="publishVideo()">Upload &amp; Publish Video</button>
-        </div>
+        <div style="margin-top: 12px;"><label>Or YouTube Video ID (if not uploading a file)</label><input id="vidYoutube" placeholder="e.g. dQw4w9WgXcQ" /></div>
+        <div style="margin-top: 16px;"><button onclick="publishVideo()">Upload &amp; Publish Video</button></div>
       </section>
 
       <!-- LESSON UPLOAD TAB -->
       <section id="tab-lesson" class="card hidden">
         <h2>Upload Lesson &amp; Flashcards</h2>
         <div class="grid-2">
-          <div>
-            <label>Topic</label>
-            <select id="lessonTopic"></select>
-          </div>
-          <div>
-            <label>Lesson Title</label>
-            <input id="lessonTitle" placeholder="e.g. Lesson 6: Polite Requests" />
-          </div>
+          <div><label>Topic</label><select id="lessonTopic"></select></div>
+          <div><label>Lesson Title</label><input id="lessonTitle" placeholder="e.g. Lesson 6: Polite Requests" /></div>
         </div>
         <div style="margin-top: 14px;">
           <div class="row" style="justify-content: space-between; margin-bottom: 10px;">
@@ -254,19 +366,14 @@
           </div>
           <div id="wordRows"></div>
         </div>
-        <div style="margin-top: 16px;">
-          <button onclick="publishLesson()">Publish Lesson to App &amp; Website</button>
-        </div>
+        <div style="margin-top: 16px;"><button onclick="publishLesson()">Publish Lesson to App &amp; Website</button></div>
       </section>
 
       <!-- TOPIC TAB -->
       <section id="tab-topic" class="card hidden">
         <h2>Create Custom Topic</h2>
         <div class="grid-2">
-          <div>
-            <label>Topic Title</label>
-            <input id="topicTitle" placeholder="e.g. Traditional Songs" />
-          </div>
+          <div><label>Topic Title</label><input id="topicTitle" placeholder="e.g. Traditional Songs" /></div>
           <div>
             <label>Category Group</label>
             <select id="topicGroup">
@@ -280,18 +387,10 @@
           </div>
         </div>
         <div class="grid-2" style="margin-top: 12px;">
-          <div>
-            <label>Subtitle</label>
-            <input id="topicSubtitle" placeholder="Learn traditional Wakirike songs and expressions" />
-          </div>
-          <div>
-            <label>Cover Image (optional)</label>
-            <input id="topicIcon" type="file" accept="image/*" />
-          </div>
+          <div><label>Subtitle</label><input id="topicSubtitle" placeholder="Learn traditional Wakirike songs and expressions" /></div>
+          <div><label>Cover Image (optional)</label><input id="topicIcon" type="file" accept="image/*" /></div>
         </div>
-        <div style="margin-top: 16px;">
-          <button onclick="publishTopic()">Create Topic</button>
-        </div>
+        <div style="margin-top: 16px;"><button onclick="publishTopic()">Create Topic</button></div>
       </section>
 
       <!-- LIBRARY TAB -->
@@ -301,14 +400,8 @@
           <a href="/api/content" target="_blank" style="color: var(--primary); font-weight: 700;">View Upload Feed (/api/content)</a>
         </div>
         <div class="grid-2" style="margin: 12px 0 18px;">
-          <div>
-            <label>Search existing &amp; uploaded words/lessons</label>
-            <input id="libSearch" placeholder="Type to filter by title, English, or Kirikeni..." oninput="renderLibrary()" />
-          </div>
-          <div>
-            <label>Filter by topic</label>
-            <select id="libTopicFilter" onchange="renderLibrary()"></select>
-          </div>
+          <div><label>Search existing &amp; uploaded words/lessons</label><input id="libSearch" placeholder="Type to filter by title, English, or Kirikeni..." oninput="renderLibrary()" /></div>
+          <div><label>Filter by topic</label><select id="libTopicFilter" onchange="renderLibrary()"></select></div>
         </div>
         <h3>Videos (<span id="cntVideos">0</span>)</h3>
         <div id="listVideos"></div>
@@ -320,27 +413,34 @@
         <div id="listTopics"></div>
       </section>
 
-      <!-- ADMINS TAB -->
-      <section id="tab-admins" class="card hidden">
-        <h2>Add Teacher / Admin Account</h2>
-        <div class="grid-2">
-          <div><label>Full Name</label><input id="newAdminName" placeholder="e.g. Teacher Gift" /></div>
-          <div><label>Email</label><input id="newAdminEmail" type="email" placeholder="teacher@wakirike.org" /></div>
-        </div>
-        <div class="grid-2" style="margin-top: 12px;">
-          <div><label>Password (6+ characters)</label><input id="newAdminPass" type="password" placeholder="••••••••" /></div>
-          <div>
-            <label>Role</label>
-            <select id="newAdminRole">
-              <option value="editor">Teacher / Editor</option>
-              <option value="superadmin">Super Admin</option>
-            </select>
+      <!-- ADMINS & AUDIT LOG TAB -->
+      <section id="tab-admins" class="hidden">
+        <div class="card">
+          <h2 style="margin-top: 0;">Add Teacher / Admin Account</h2>
+          <div class="grid-2">
+            <div><label>Full Name</label><input id="newAdminName" placeholder="e.g. Teacher Gift" /></div>
+            <div><label>Email</label><input id="newAdminEmail" type="email" placeholder="teacher@wakirike.org" /></div>
           </div>
-        </div>
-        <div style="margin-top: 14px;"><button onclick="createAdminAccount()">Create Admin Account</button></div>
+          <div class="grid-2" style="margin-top: 12px;">
+            <div><label>Password (6+ characters)</label><input id="newAdminPass" type="password" placeholder="••••••••" /></div>
+            <div>
+              <label>Role</label>
+              <select id="newAdminRole">
+                <option value="editor">Teacher / Editor</option>
+                <option value="superadmin">Super Admin</option>
+              </select>
+            </div>
+          </div>
+          <div style="margin-top: 14px;"><button onclick="createAdminAccount()">Create Admin Account</button></div>
 
-        <h3 style="margin-top: 28px;">Active Admin Accounts</h3>
-        <div id="listAdmins"></div>
+          <h3 style="margin-top: 24px;">Active Admin Accounts</h3>
+          <div id="listAdmins"></div>
+        </div>
+
+        <div class="card">
+          <h2 style="margin-top: 0;">Activity &amp; Audit Log</h2>
+          <div id="listAuditLogs"></div>
+        </div>
       </section>
     </main>
   </div>
@@ -359,6 +459,20 @@
       ['waterfront', 'Fishing & Waterfront'], ['proverbs', 'Proverbs & Sayings'], ['faith', 'Faith'], ['bible', 'Books of the Bible']
     ];
     const SPECIAL_CHARS = ['ḅ', 'ḍ', 'ẹ', 'ị', 'ñ', 'ọ', 'ụ', '́', '̀', '̂'];
+
+    let lastCatalog = null;
+    let lastOverview = null;
+
+    function fmtDate(ms) {
+      if (!ms) return '—';
+      return new Date(ms).toLocaleString();
+    }
+
+    function fmtMoney(amount, currency) {
+      const n = Number(amount || 0);
+      if (currency === 'NGN') return '₦' + n.toLocaleString();
+      return '$' + n.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
 
     function toast(msg) {
       const el = document.getElementById('toast');
@@ -417,7 +531,7 @@
     }
 
     function showTab(name, btn) {
-      for (const s of document.querySelectorAll('main section')) s.classList.add('hidden');
+      for (const s of document.querySelectorAll('main > section')) s.classList.add('hidden');
       for (const b of document.querySelectorAll('.tab')) b.classList.remove('active');
       document.getElementById('tab-' + name).classList.remove('hidden');
       btn.classList.add('active');
@@ -433,6 +547,100 @@
       return data;
     }
 
+    async function grantOrRevoke(uid, email, action, plan = 'annual') {
+      const res = await fetch('/api/admin/learners/grant', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ uid, email, action, plan }),
+      });
+      const data = await res.json();
+      if (!res.ok) return toast('Error: ' + (data.error || 'Failed'));
+      toast(action === 'revoke' ? 'Subscription revoked.' : `${plan} plan activated!`);
+      refreshAll();
+    }
+
+    async function recordManualPayment() {
+      try {
+        const email = document.getElementById('payEmail').value.trim();
+        const name = document.getElementById('payName').value.trim();
+        const uid = document.getElementById('payUid').value.trim();
+        const plan = document.getElementById('payPlan').value;
+        const amount = Number(document.getElementById('payAmount').value || 0);
+        const currency = document.getElementById('payCurrency').value;
+        const reference = document.getElementById('payRef').value.trim();
+        const note = document.getElementById('payNote').value.trim();
+        if (!email && !uid) return toast('Enter the learner email or UID.');
+        const res = await fetch('/api/admin/learners/grant', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ uid, email, name, plan, amount, currency, reference, note, provider: 'bank_transfer', action: 'grant' }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Failed to record payment');
+        document.getElementById('payEmail').value = '';
+        document.getElementById('payName').value = '';
+        document.getElementById('payUid').value = '';
+        document.getElementById('payRef').value = '';
+        document.getElementById('payNote').value = '';
+        toast('Payment recorded & subscription activated!');
+        refreshAll();
+      } catch (e) {
+        toast('Error: ' + e.message);
+      }
+    }
+
+    function renderUsers() {
+      if (!lastOverview) return;
+      const q = (document.getElementById('userSearch').value || '').trim().toLowerCase();
+      const filter = document.getElementById('userFilter').value;
+      const rows = lastOverview.learners.filter(l => {
+        if (filter === 'paid' && !l.subscription.entitled) return false;
+        if (filter === 'free' && l.subscription.entitled) return false;
+        if (q && !(l.name || '').toLowerCase().includes(q) && !(l.email || '').toLowerCase().includes(q) && !l.uid.toLowerCase().includes(q)) return false;
+        return true;
+      });
+      document.getElementById('usersTableBody').innerHTML = rows.length
+        ? rows.map(l => `
+            <tr>
+              <td><strong>${l.name || 'Unnamed learner'}</strong><div class="sub">${l.email || l.uid}</div></td>
+              <td><span class="pill">${l.platform || 'web'}</span></td>
+              <td>
+                <span class="pill ${l.subscription.entitled ? 'paid' : 'free'}">
+                  ${l.subscription.entitled ? `${l.subscription.plan.toUpperCase()} · ${l.subscription.provider}` : 'FREE'}
+                </span>
+                ${l.subscription.entitled && l.subscription.expiresAt ? `<div class="sub">Until ${new Date(l.subscription.expiresAt).toLocaleDateString()}</div>` : ''}
+              </td>
+              <td>${l.xp} XP · ${l.completedLessonsCount} lessons · ${l.streak}d streak</td>
+              <td>${fmtDate(l.lastSeenAt)}</td>
+              <td>
+                <div class="row">
+                  ${l.subscription.entitled
+                    ? `<button class="danger sm" onclick="grantOrRevoke('${l.uid}','${l.email}','revoke')">Revoke</button>`
+                    : `<button class="success sm" onclick="grantOrRevoke('${l.uid}','${l.email}','grant','monthly')">+Monthly</button>
+                       <button class="sm" onclick="grantOrRevoke('${l.uid}','${l.email}','grant','annual')">+Annual</button>`}
+                </div>
+              </td>
+            </tr>`).join('')
+        : '<tr><td colspan="6" class="sub">No registered learners yet. Learners appear automatically when they sign in or subscribe.</td></tr>';
+    }
+
+    function renderPayments() {
+      if (!lastOverview) return;
+      const rows = lastOverview.payments;
+      document.getElementById('paymentsTableBody').innerHTML = rows.length
+        ? rows.map(p => `
+            <tr>
+              <td>${fmtDate(p.createdAt)}</td>
+              <td><strong>${p.learnerName || p.email || p.uid}</strong><div class="sub">${p.email || p.uid}</div></td>
+              <td><span class="pill">${p.plan.toUpperCase()}</span></td>
+              <td><strong>${fmtMoney(p.amount, p.currency)}</strong></td>
+              <td>${p.provider}</td>
+              <td><code>${p.reference}</code></td>
+              <td><span class="pill paid">${p.status}</span></td>
+            </tr>`).join('')
+        : '<tr><td colspan="7" class="sub">No payments recorded yet.</td></tr>';
+    }
+
     async function publishVideo() {
       try {
         const title = document.getElementById('vidTitle').value.trim();
@@ -442,19 +650,13 @@
         const thumbFile = document.getElementById('vidThumb').files[0];
         const youtubeId = document.getElementById('vidYoutube').value.trim();
         if (!title) return toast('Please enter a video title.');
-
         let videoUrl = '', mimeType = '', sizeBytes = 0, thumbnailUrl = '';
         if (vidFile) {
           toast('Uploading video...');
           const up = await uploadFile(vidFile, 'video');
-          videoUrl = up.path;
-          mimeType = up.mimeType;
-          sizeBytes = up.sizeBytes;
+          videoUrl = up.path; mimeType = up.mimeType; sizeBytes = up.sizeBytes;
         }
-        if (thumbFile) {
-          const upThumb = await uploadFile(thumbFile, 'image');
-          thumbnailUrl = upThumb.path;
-        }
+        if (thumbFile) thumbnailUrl = (await uploadFile(thumbFile, 'image')).path;
         const res = await fetch('/api/admin/videos', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -469,9 +671,7 @@
         document.getElementById('vidYoutube').value = '';
         toast('Video lesson published!');
         refreshAll();
-      } catch (e) {
-        toast('Error: ' + e.message);
-      }
+      } catch (e) { toast('Error: ' + e.message); }
     }
 
     let wordCounter = 0;
@@ -496,12 +696,7 @@
       `;
       document.getElementById('wordRows').appendChild(div);
     }
-
-    function insertChar(id, ch) {
-      const el = document.getElementById(id);
-      el.value += ch;
-      el.focus();
-    }
+    function insertChar(id, ch) { const el = document.getElementById(id); el.value += ch; el.focus(); }
 
     async function publishLesson() {
       try {
@@ -534,9 +729,7 @@
         addWordRow();
         toast('Lesson published live!');
         refreshAll();
-      } catch (e) {
-        toast('Error: ' + e.message);
-      }
+      } catch (e) { toast('Error: ' + e.message); }
     }
 
     async function publishTopic() {
@@ -560,9 +753,7 @@
         document.getElementById('topicIcon').value = '';
         toast('Custom topic created!');
         refreshAll();
-      } catch (e) {
-        toast('Error: ' + e.message);
-      }
+      } catch (e) { toast('Error: ' + e.message); }
     }
 
     async function createAdminAccount() {
@@ -583,20 +774,14 @@
         document.getElementById('newAdminPass').value = '';
         toast('Admin account created!');
         refreshAll();
-      } catch (e) {
-        toast('Error: ' + e.message);
-      }
+      } catch (e) { toast('Error: ' + e.message); }
     }
 
     async function removeResource(type, id) {
       const res = await fetch(`/api/admin/${type}/${encodeURIComponent(id)}`, { method: 'DELETE' });
       const data = await res.json();
-      if (res.ok) {
-        toast('Deleted.');
-        refreshAll();
-      } else {
-        toast('Error: ' + (data.error || 'Delete failed'));
-      }
+      if (res.ok) { toast('Deleted.'); refreshAll(); }
+      else { toast('Error: ' + (data.error || 'Delete failed')); }
     }
 
     function populateTopicSelects(customTopics) {
@@ -609,8 +794,6 @@
         if (cur) sel.value = cur;
       }
     }
-
-    let lastCatalog = null;
 
     function renderLibrary() {
       if (!lastCatalog) return;
@@ -647,53 +830,56 @@
                 <div class="sub">${v.topic ? 'Topic: ' + v.topic : 'General course'}</div>
                 ${v.isUploaded && v.videoUrl ? `<video controls preload="metadata" src="${v.videoUrl}"></video>` : `<a href="${v.videoUrl}" target="_blank" style="color: var(--primary); font-size: 13px;">Open video ↗</a>`}
               </div>
-              ${v.bundled ? '' : `<button class="danger" onclick="removeResource('videos','${v.id}')">Delete</button>`}
+              ${v.bundled ? '' : `<button class="danger sm" onclick="removeResource('videos','${v.id}')">Delete</button>`}
             </div>`).join('')
         : '<p class="sub">No matching videos.</p>';
 
       document.getElementById('listLessons').innerHTML = allLessons.length
         ? allLessons.slice(0, 40).map(l => `
             <div class="list-item">
-              <div>
-                <strong>${l.title}</strong> <span class="pill">${l.topicTitle || l.topicId}</span>
-                <span class="pill">${l.bundled ? 'In App' : 'Uploaded'}</span>
-                · ${(l.items || []).length} words
-              </div>
-              ${l.bundled ? '' : `<button class="danger" onclick="removeResource('lessons','${l.id}')">Delete</button>`}
-            </div>`).join('') + (allLessons.length > 40 ? `<p class="sub">Showing first 40 of ${allLessons.length} lessons — use Search or Topic filter to narrow.</p>` : '')
+              <div><strong>${l.title}</strong> <span class="pill">${l.topicTitle || l.topicId}</span> <span class="pill">${l.bundled ? 'In App' : 'Uploaded'}</span> · ${(l.items || []).length} words</div>
+              ${l.bundled ? '' : `<button class="danger sm" onclick="removeResource('lessons','${l.id}')">Delete</button>`}
+            </div>`).join('')
         : '<p class="sub">No matching lessons.</p>';
 
       document.getElementById('listItems').innerHTML = allItems.length
         ? allItems.slice(0, 30).map(i => `
             <div class="list-item">
-              <div>
-                <strong>${i.english}</strong> ${i.kirikeni ? `— <em>${i.kirikeni}</em>` : '<span class="sub">(no spelling yet)</span>'}
-                <span class="pill">${i.topic}</span>
-                <span class="pill">${i.bundled ? 'In App' : 'Uploaded'}</span>
-              </div>
+              <div><strong>${i.english}</strong> ${i.kirikeni ? `— <em>${i.kirikeni}</em>` : '<span class="sub">(no spelling yet)</span>'} <span class="pill">${i.topic}</span></div>
               ${i.audio ? `<audio controls preload="none" src="${i.audio}" style="height: 32px;"></audio>` : ''}
-            </div>`).join('') + (allItems.length > 30 ? `<p class="sub">Showing first 30 of ${allItems.length} words — use Search or Topic filter to find any word.</p>` : '')
+            </div>`).join('')
         : '<p class="sub">No matching words.</p>';
 
       document.getElementById('listTopics').innerHTML = allTopics.length
         ? allTopics.map(t => `
             <div class="list-item">
-              <div>
-                <strong>${t.title}</strong> <span class="pill">${t.group}</span>
-                <span class="pill">${t.bundled ? 'In App' : 'Custom'}</span>
-                <div class="sub">${t.subtitle || ''}</div>
-              </div>
-              ${t.bundled ? '' : `<button class="danger" onclick="removeResource('topics','${t.id}')">Delete</button>`}
+              <div><strong>${t.title}</strong> <span class="pill">${t.group}</span> <span class="pill">${t.bundled ? 'In App' : 'Custom'}</span><div class="sub">${t.subtitle || ''}</div></div>
+              ${t.bundled ? '' : `<button class="danger sm" onclick="removeResource('topics','${t.id}')">Delete</button>`}
             </div>`).join('')
         : '<p class="sub">No matching topics.</p>';
     }
 
     async function refreshAll() {
-      const [catRes, usersRes] = await Promise.all([fetch('/api/admin/catalog'), fetch('/api/admin/users')]);
+      const [ovRes, catRes, usersRes] = await Promise.all([
+        fetch('/api/admin/overview'),
+        fetch('/api/admin/catalog'),
+        fetch('/api/admin/users'),
+      ]);
+      const ov = await ovRes.json();
       const cat = await catRes.json();
+      lastOverview = ov;
       lastCatalog = cat;
+
+      const a = ov.analytics;
       const up = cat.uploaded;
       const tot = cat.totals;
+
+      document.getElementById('statUsers').textContent = a.totalUsers;
+      document.getElementById('lblUsers').textContent = `Registered Users (${a.activeLast7d} active 7d)`;
+      document.getElementById('statPaid').textContent = a.paidUsers;
+      document.getElementById('lblPaid').textContent = `Paid (${a.monthlyUsers} mo · ${a.annualUsers} yr)`;
+      document.getElementById('statRevNgn').textContent = fmtMoney(a.revenueNgn, 'NGN');
+      document.getElementById('statRevUsd').textContent = fmtMoney(a.revenueUsd, 'USD');
 
       document.getElementById('statLessons').textContent = tot.lessons;
       document.getElementById('lblLessons').textContent = `Total Lessons (${up.lessons.length} uploaded)`;
@@ -704,6 +890,25 @@
       document.getElementById('statTopics').textContent = tot.topics;
       document.getElementById('lblTopics').textContent = `Total Topics (${up.topics.length} custom)`;
 
+      document.getElementById('overviewPayments').innerHTML = ov.payments.length
+        ? ov.payments.slice(0, 6).map(p => `
+            <div class="list-item">
+              <div><strong>${p.learnerName || p.email || p.uid}</strong> <span class="pill paid">${p.plan}</span><div class="sub">${p.provider} · ${fmtDate(p.createdAt)}</div></div>
+              <strong>${fmtMoney(p.amount, p.currency)}</strong>
+            </div>`).join('')
+        : '<p class="sub">No payments yet.</p>';
+
+      document.getElementById('overviewUsers').innerHTML = ov.learners.length
+        ? ov.learners.slice(0, 6).map(l => `
+            <div class="list-item">
+              <div><strong>${l.name || 'Unnamed learner'}</strong><div class="sub">${l.email || l.uid} · ${l.xp} XP</div></div>
+              <span class="pill ${l.subscription.entitled ? 'paid' : 'free'}">${l.subscription.entitled ? l.subscription.plan.toUpperCase() : 'FREE'}</span>
+            </div>`).join('')
+        : '<p class="sub">No registered learners yet.</p>';
+
+      renderUsers();
+      renderPayments();
+
       populateTopicSelects(up.topics);
       const libSel = document.getElementById('libTopicFilter');
       const curFilter = libSel.value;
@@ -711,15 +916,22 @@
       libSel.innerHTML = '<option value="">All topics (' + allT.length + ')</option>' +
         allT.map(t => `<option value="${t.id}">${t.title}${t.bundled ? '' : ' (Custom)'}</option>`).join('');
       if (curFilter) libSel.value = curFilter;
-
       renderLibrary();
+
+      document.getElementById('listAuditLogs').innerHTML = ov.auditLogs.length
+        ? ov.auditLogs.slice(0, 40).map(log => `
+            <div class="list-item">
+              <div><span class="pill">${log.action}</span> <strong>${log.actor}</strong> → ${log.target} <span class="sub">${log.details}</span></div>
+              <span class="sub">${fmtDate(log.createdAt)}</span>
+            </div>`).join('')
+        : '<p class="sub">No audit events yet.</p>';
 
       if (usersRes.ok) {
         const usersData = await usersRes.json();
-        document.getElementById('listAdmins').innerHTML = usersData.admins.map(a => `
+        document.getElementById('listAdmins').innerHTML = usersData.admins.map(adm => `
           <div class="list-item">
-            <div><strong>${a.name}</strong> (${a.email}) <span class="pill">${a.role}</span></div>
-            <button class="danger" onclick="removeResource('users','${a.id}')">Remove</button>
+            <div><strong>${adm.name}</strong> (${adm.email}) <span class="pill">${adm.role}</span></div>
+            <button class="danger sm" onclick="removeResource('users','${adm.id}')">Remove</button>
           </div>`).join('');
       }
     }

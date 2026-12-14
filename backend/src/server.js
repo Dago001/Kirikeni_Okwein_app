@@ -103,6 +103,18 @@ export function createBackendServer(options = {}) {
         return;
       }
 
+      // ---- Learner Registration & Progress Heartbeat (from App / Web) --
+      if (req.method === 'POST' && pathname === '/api/learners/sync') {
+        const body = await readJson(req);
+        if (!body.uid) {
+          sendJson(res, 400, { error: 'uid is required' });
+          return;
+        }
+        const learner = store.upsertLearner(body);
+        sendJson(res, 200, { learner, subscription: store.getSubscription(learner.uid) });
+        return;
+      }
+
       // ---- Billing & Subscription Endpoints ---------------------------
       if (req.method === 'GET' && pathname.startsWith('/api/billing/subscription/')) {
         const uid = decodeURIComponent(pathname.slice('/api/billing/subscription/'.length));
@@ -147,6 +159,7 @@ export function createBackendServer(options = {}) {
         const event = payload.event;
         const data = payload.data || {};
         const uid = data.metadata?.uid;
+        const email = data.customer?.email || data.metadata?.email || '';
         const plan = data.metadata?.plan === 'annual' ? 'annual' : 'monthly';
         if (uid && (event === 'charge.success' || event === 'subscription.create')) {
           const days = plan === 'annual' ? 365 : 30;
@@ -157,9 +170,29 @@ export function createBackendServer(options = {}) {
             provider: 'paystack',
             willRenew: true,
           });
+          // Paystack amounts are in kobo (divide by 100 for NGN)
+          const amountNgn = data.amount ? Number(data.amount) / 100 : (plan === 'annual' ? 20000 : 2500);
+          store.recordPayment({
+            reference: data.reference || `PS-${Date.now()}`,
+            uid,
+            email,
+            learnerName: data.metadata?.name || '',
+            amount: amountNgn,
+            currency: (data.currency || 'NGN').toUpperCase(),
+            plan,
+            provider: 'paystack',
+            status: 'succeeded',
+          });
+          store.logAudit({
+            actor: 'webhook:paystack',
+            action: 'payment_received',
+            target: email || uid,
+            details: `${plan} plan · ${amountNgn} ${(data.currency || 'NGN').toUpperCase()}`,
+          });
         } else if (uid && event === 'subscription.disable') {
           const existing = store.getSubscription(uid);
           store.setSubscription(uid, { ...existing, willRenew: false });
+          store.logAudit({ actor: 'webhook:paystack', action: 'subscription_cancelled', target: email || uid });
         }
         sendJson(res, 200, { received: true });
         return;
@@ -171,6 +204,7 @@ export function createBackendServer(options = {}) {
         const type = payload.type;
         const obj = payload.data?.object || {};
         const uid = obj.client_reference_id || obj.metadata?.uid;
+        const email = obj.customer_details?.email || obj.customer_email || obj.metadata?.email || '';
         const plan = obj.metadata?.plan === 'annual' ? 'annual' : 'monthly';
         if (uid && (type === 'checkout.session.completed' || type === 'invoice.paid')) {
           const days = plan === 'annual' ? 365 : 30;
@@ -181,6 +215,25 @@ export function createBackendServer(options = {}) {
             provider: 'stripe',
             willRenew: true,
           });
+          const rawCents = obj.amount_total ?? obj.amount_paid;
+          const amountUsd = rawCents ? Number(rawCents) / 100 : (plan === 'annual' ? 39.99 : 4.99);
+          store.recordPayment({
+            reference: obj.id || `ST-${Date.now()}`,
+            uid,
+            email,
+            learnerName: obj.customer_details?.name || obj.metadata?.name || '',
+            amount: amountUsd,
+            currency: (obj.currency || 'USD').toUpperCase(),
+            plan,
+            provider: 'stripe',
+            status: 'succeeded',
+          });
+          store.logAudit({
+            actor: 'webhook:stripe',
+            action: 'payment_received',
+            target: email || uid,
+            details: `${plan} plan · ${amountUsd} ${(obj.currency || 'USD').toUpperCase()}`,
+          });
         } else if (uid && type === 'customer.subscription.deleted') {
           store.setSubscription(uid, {
             plan: 'free',
@@ -189,6 +242,7 @@ export function createBackendServer(options = {}) {
             provider: 'stripe',
             willRenew: false,
           });
+          store.logAudit({ actor: 'webhook:stripe', action: 'subscription_expired', target: email || uid });
         }
         sendJson(res, 200, { received: true });
         return;
@@ -215,6 +269,17 @@ export function createBackendServer(options = {}) {
               provider,
               willRenew: true,
             });
+            store.recordPayment({
+              reference: ev.transaction_id || `RC-${Date.now()}`,
+              uid,
+              email: ev.subscriber_attributes?.$email?.value || '',
+              amount: Number(ev.price || (plan === 'annual' ? 39.99 : 4.99)),
+              currency: String(ev.currency || 'USD').toUpperCase(),
+              plan,
+              provider,
+              status: 'succeeded',
+            });
+            store.logAudit({ actor: `webhook:${provider}`, action: ev.type.toLowerCase(), target: uid, details: `${plan} plan` });
           } else if (ev.type === 'EXPIRATION') {
             store.setSubscription(uid, {
               plan: 'free',
@@ -223,6 +288,7 @@ export function createBackendServer(options = {}) {
               provider,
               willRenew: false,
             });
+            store.logAudit({ actor: `webhook:${provider}`, action: 'subscription_expired', target: uid });
           }
         }
         sendJson(res, 200, { received: true });
@@ -239,6 +305,7 @@ export function createBackendServer(options = {}) {
         }
         const safe = { id: admin.id, email: admin.email, name: admin.name, role: admin.role };
         const token = signSessionToken(safe, sessionSecret);
+        store.logAudit({ actor: admin.email, action: 'admin_login', target: admin.email });
         res.setHeader('Set-Cookie', `${SESSION_COOKIE}=${encodeURIComponent(token)}; HttpOnly; SameSite=Lax; Path=/; Max-Age=86400`);
         sendJson(res, 200, { token, admin: safe });
         return;
@@ -260,6 +327,124 @@ export function createBackendServer(options = {}) {
 
         if (req.method === 'GET' && pathname === '/api/admin/me') {
           sendJson(res, 200, { admin: currentAdmin });
+          return;
+        }
+
+        if (req.method === 'GET' && pathname === '/api/admin/overview') {
+          const bundled = loadBundledCatalog(bundledContentPath, baseUrl);
+          const uploaded = store.exportPublicFeed(baseUrl);
+          sendJson(res, 200, {
+            analytics: store.getAnalytics(),
+            learners: store.listLearners(),
+            payments: store.listPayments(),
+            auditLogs: store.db.auditLogs.slice(0, 100),
+            contentTotals: {
+              topics: bundled.topics.length + uploaded.topics.length,
+              lessons: bundled.lessons.length + uploaded.lessons.length,
+              items: bundled.items.length + uploaded.items.length,
+              videos: bundled.videos.length + uploaded.videos.length,
+            },
+          });
+          return;
+        }
+
+        if (req.method === 'POST' && pathname === '/api/admin/learners/grant') {
+          const body = await readJson(req);
+          const email = String(body.email || '').trim().toLowerCase();
+          const uid = String(body.uid || '').trim() || (email ? `usr_${email.replace(/[^a-z0-9]/g, '_')}` : '');
+          if (!uid) {
+            sendJson(res, 400, { error: 'uid or email is required' });
+            return;
+          }
+          const action = body.action === 'revoke' ? 'revoke' : 'grant';
+          const plan = body.plan === 'annual' ? 'annual' : 'monthly';
+          store.upsertLearner({ uid, email, name: body.name || '' });
+
+          if (action === 'revoke') {
+            store.setSubscription(uid, {
+              plan: 'free',
+              active: false,
+              expiresAt: Date.now(),
+              provider: 'manual',
+              willRenew: false,
+            });
+            store.logAudit({ actor: currentAdmin.email, action: 'subscription_revoked', target: email || uid });
+          } else {
+            const days = Number(body.days || (plan === 'annual' ? 365 : 30));
+            store.setSubscription(uid, {
+              plan,
+              active: true,
+              expiresAt: Date.now() + days * 86400_000,
+              provider: body.provider || 'manual',
+              willRenew: false,
+            });
+            if (Number(body.amount || 0) > 0) {
+              store.recordPayment({
+                reference: body.reference || `MANUAL-${Date.now()}`,
+                uid,
+                email,
+                learnerName: body.name || '',
+                amount: Number(body.amount),
+                currency: String(body.currency || 'NGN').toUpperCase(),
+                plan,
+                provider: body.provider || 'bank_transfer',
+                status: 'succeeded',
+                note: body.note || 'Recorded by admin',
+              });
+            }
+            store.logAudit({
+              actor: currentAdmin.email,
+              action: 'subscription_granted',
+              target: email || uid,
+              details: `${plan} (${days}d)${body.amount ? ` · ${body.amount} ${body.currency || 'NGN'}` : ''}`,
+            });
+          }
+          sendJson(res, 200, { uid, subscription: store.getSubscription(uid) });
+          return;
+        }
+
+        if (req.method === 'GET' && pathname === '/api/admin/export/learners.csv') {
+          const rows = [
+            ['uid', 'name', 'email', 'platform', 'plan', 'active', 'provider', 'expiresAt', 'xp', 'lessons', 'words', 'streak', 'lastSeenAt'],
+            ...store.listLearners().map((l) => [
+              l.uid,
+              l.name,
+              l.email,
+              l.platform,
+              l.subscription.plan,
+              l.subscription.entitled ? 'yes' : 'no',
+              l.subscription.provider,
+              l.subscription.expiresAt ? new Date(l.subscription.expiresAt).toISOString() : '',
+              l.xp,
+              l.completedLessonsCount,
+              l.learnedWordsCount,
+              l.streak,
+              l.lastSeenAt ? new Date(l.lastSeenAt).toISOString() : '',
+            ]),
+          ];
+          sendCsv(res, 'kirikeni-learners.csv', rows);
+          return;
+        }
+
+        if (req.method === 'GET' && pathname === '/api/admin/export/payments.csv') {
+          const rows = [
+            ['id', 'date', 'reference', 'uid', 'email', 'name', 'plan', 'amount', 'currency', 'provider', 'status', 'note'],
+            ...store.listPayments().map((p) => [
+              p.id,
+              new Date(p.createdAt).toISOString(),
+              p.reference,
+              p.uid,
+              p.email,
+              p.learnerName,
+              p.plan,
+              p.amount,
+              p.currency,
+              p.provider,
+              p.status,
+              p.note,
+            ]),
+          ];
+          sendCsv(res, 'kirikeni-payments.csv', rows);
           return;
         }
 
@@ -575,6 +760,20 @@ function sendJson(res, status, data) {
     'Content-Length': Buffer.byteLength(body),
   });
   res.end(body);
+}
+
+function sendCsv(res, filename, rows) {
+  const esc = (v) => {
+    const s = String(v ?? '');
+    return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+  };
+  const csv = rows.map((r) => r.map(esc).join(',')).join('\r\n');
+  res.writeHead(200, {
+    'Content-Type': 'text/csv; charset=utf-8',
+    'Content-Disposition': `attachment; filename="${filename}"`,
+    'Content-Length': Buffer.byteLength(csv),
+  });
+  res.end(csv);
 }
 
 // Start server directly when run via `node src/server.js`

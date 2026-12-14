@@ -5,9 +5,12 @@ import crypto from 'node:crypto';
 import { hashPassword } from './auth.js';
 
 const DEFAULT_DB = {
-  version: 1,
+  version: 2,
   updatedAt: 0,
   admins: [],
+  learners: {},
+  payments: [],
+  auditLogs: [],
   topics: [],
   lessons: [],
   items: [],
@@ -42,6 +45,9 @@ export class ContentStore {
         ...structuredClone(DEFAULT_DB),
         ...raw,
         admins: raw.admins ?? [],
+        learners: raw.learners ?? {},
+        payments: raw.payments ?? [],
+        auditLogs: raw.auditLogs ?? [],
         subscriptions: raw.subscriptions ?? {},
       };
     } catch {
@@ -276,6 +282,122 @@ export class ContentStore {
     this.db.admins = this.db.admins.filter((a) => a.id !== id);
     if (this.db.admins.length !== before) this._save();
     return this.db.admins.length !== before;
+  }
+
+  logAudit({ actor = 'system', action, target = '', details = '' }) {
+    const entry = {
+      id: `log_${crypto.randomBytes(4).toString('hex')}`,
+      actor: String(actor),
+      action: String(action),
+      target: String(target),
+      details: String(details),
+      createdAt: Date.now(),
+    };
+    this.db.auditLogs.unshift(entry);
+    if (this.db.auditLogs.length > 500) {
+      this.db.auditLogs.length = 500;
+    }
+    this._save();
+    return entry;
+  }
+
+  upsertLearner(payload) {
+    const uid = String(payload.uid || '').trim();
+    if (!uid) throw new Error('uid is required');
+    const existing = this.db.learners[uid];
+    const now = Date.now();
+    const record = {
+      uid,
+      email: String(payload.email ?? existing?.email ?? '').trim().toLowerCase(),
+      name: String(payload.name ?? existing?.name ?? '').trim(),
+      platform: String(payload.platform ?? existing?.platform ?? 'web').trim(),
+      xp: Number(payload.xp ?? existing?.xp ?? 0),
+      completedLessonsCount: Number(payload.completedLessonsCount ?? existing?.completedLessonsCount ?? 0),
+      learnedWordsCount: Number(payload.learnedWordsCount ?? existing?.learnedWordsCount ?? 0),
+      streak: Number(payload.streak ?? existing?.streak ?? 0),
+      createdAt: existing?.createdAt ?? now,
+      lastSeenAt: now,
+    };
+    this.db.learners[uid] = record;
+    this._save();
+    return record;
+  }
+
+  listLearners() {
+    const now = Date.now();
+    return Object.values(this.db.learners)
+      .map((l) => {
+        const sub = this.getSubscription(l.uid);
+        const entitled = Boolean(sub.active && sub.plan !== 'free' && (!sub.expiresAt || sub.expiresAt > now));
+        return {
+          ...l,
+          subscription: { ...sub, entitled },
+        };
+      })
+      .sort((a, b) => (b.lastSeenAt || 0) - (a.lastSeenAt || 0));
+  }
+
+  recordPayment(payload) {
+    const record = {
+      id: `pay_${crypto.randomBytes(4).toString('hex')}`,
+      reference: String(payload.reference || `REF-${Date.now()}`).trim(),
+      uid: String(payload.uid || '').trim(),
+      email: String(payload.email || '').trim().toLowerCase(),
+      learnerName: String(payload.learnerName || '').trim(),
+      amount: Number(payload.amount || 0),
+      currency: String(payload.currency || 'NGN').toUpperCase(),
+      plan: payload.plan === 'annual' ? 'annual' : 'monthly',
+      provider: String(payload.provider || 'paystack').trim(),
+      status: String(payload.status || 'succeeded').trim(),
+      note: String(payload.note || '').trim(),
+      createdAt: Date.now(),
+    };
+    this.db.payments.unshift(record);
+    if (record.uid) {
+      this.upsertLearner({
+        uid: record.uid,
+        email: record.email,
+        name: record.learnerName,
+      });
+    }
+    this._save();
+    return record;
+  }
+
+  listPayments() {
+    return [...this.db.payments].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+  }
+
+  getAnalytics() {
+    const learners = this.listLearners();
+    const now = Date.now();
+    const weekAgo = now - 7 * 86400_000;
+    const paidUsers = learners.filter((l) => l.subscription.entitled);
+    const monthlyUsers = paidUsers.filter((l) => l.subscription.plan === 'monthly').length;
+    const annualUsers = paidUsers.filter((l) => l.subscription.plan === 'annual').length;
+    const activeLast7d = learners.filter((l) => (l.lastSeenAt || 0) >= weekAgo).length;
+
+    let revenueNgn = 0;
+    let revenueUsd = 0;
+    let successfulPayments = 0;
+    for (const p of this.db.payments) {
+      if (p.status !== 'succeeded') continue;
+      successfulPayments++;
+      if (p.currency === 'NGN') revenueNgn += Number(p.amount || 0);
+      if (p.currency === 'USD') revenueUsd += Number(p.amount || 0);
+    }
+
+    return {
+      totalUsers: learners.length,
+      paidUsers: paidUsers.length,
+      freeUsers: Math.max(0, learners.length - paidUsers.length),
+      monthlyUsers,
+      annualUsers,
+      activeLast7d,
+      successfulPayments,
+      revenueNgn,
+      revenueUsd,
+    };
   }
 
   setSubscription(uid, data) {

@@ -4,7 +4,9 @@ import 'dart:convert';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
+import 'package:http/http.dart' as http;
 
+import '../core/subscription_config.dart';
 import '../data/app_state.dart';
 import 'cloud.dart';
 
@@ -67,6 +69,7 @@ class SyncService extends ChangeNotifier {
         'updatedAt': FieldValue.serverTimestamp(),
         'platform': kIsWeb ? 'web' : defaultTargetPlatform.name,
       });
+      _reportLearnerToBackend();
       lastSynced = DateTime.now();
     } catch (e, st) {
       _merging = false;
@@ -96,6 +99,35 @@ class SyncService extends ChangeNotifier {
   Future<void> signOut() async {
     _debounce?.cancel();
     await FirebaseAuth.instance.signOut();
+  }
+
+  /// Sends a lightweight learner registration/progress heartbeat to the CMS backend
+  /// so admins can see total registered users and active learners in the dashboard.
+  Future<void> _reportLearnerToBackend() async {
+    final api = SubscriptionConfig.contentApiUrl.trim();
+    final u = user;
+    if (api.isEmpty || u == null) return;
+    try {
+      final base = api.replaceAll(RegExp(r'/$'), '');
+      await http
+          .post(
+            Uri.parse('$base/api/learners/sync'),
+            headers: {'Content-Type': 'application/json'},
+            body: jsonEncode({
+              'uid': u.uid,
+              'email': u.email ?? '',
+              'name': state.learnerName,
+              'platform': kIsWeb ? 'web' : defaultTargetPlatform.name,
+              'xp': state.xp,
+              'completedLessonsCount': state.completedLessons.length,
+              'learnedWordsCount': state.learnedCount,
+              'streak': state.currentStreak,
+            }),
+          )
+          .timeout(const Duration(seconds: 6));
+    } catch (_) {
+      // Non-critical telemetry; never block Firestore sync.
+    }
   }
 
   /// Returns null on success, or a message to show the learner.

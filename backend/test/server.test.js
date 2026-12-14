@@ -222,3 +222,64 @@ test('Paystack webhook verifies HMAC-SHA512 and activates user subscription', as
   assert.equal(sub.plan, 'annual');
   assert.equal(sub.provider, 'paystack');
 });
+
+test('Learner sync, manual bank-transfer payment, overview analytics, and CSV exports', async () => {
+  // 1. App reports a registered learner
+  const syncRes = await fetch(`${baseUrl}/api/learners/sync`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      uid: 'uid_learner_2',
+      email: 'ada@wakirike.org',
+      name: 'Ada Okrika',
+      platform: 'android',
+      xp: 120,
+      completedLessonsCount: 4,
+      learnedWordsCount: 32,
+      streak: 5,
+    }),
+  });
+  assert.equal(syncRes.status, 200);
+
+  // 2. Admin records an offline bank-transfer payment & grants monthly plan
+  const grantRes = await fetch(`${baseUrl}/api/admin/learners/grant`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'X-Admin-Key': ADMIN_KEY },
+    body: JSON.stringify({
+      uid: 'uid_learner_2',
+      email: 'ada@wakirike.org',
+      name: 'Ada Okrika',
+      plan: 'monthly',
+      amount: 2500,
+      currency: 'NGN',
+      reference: 'GTB-2026-001',
+      provider: 'bank_transfer',
+    }),
+  });
+  assert.equal(grantRes.status, 200);
+
+  // 3. Overview analytics shows total users, paid users, revenue, payments, and audit logs
+  const ovRes = await fetch(`${baseUrl}/api/admin/overview`, {
+    headers: { 'X-Admin-Key': ADMIN_KEY },
+  });
+  assert.equal(ovRes.status, 200);
+  const ov = await ovRes.json();
+  assert.ok(ov.analytics.totalUsers >= 2);
+  assert.ok(ov.analytics.paidUsers >= 2);
+  assert.ok(ov.analytics.revenueNgn >= 22500);
+  assert.ok(ov.payments.length >= 2);
+  assert.ok(ov.auditLogs.length >= 1);
+
+  // 4. CSV exports return valid downloadable CSV
+  const usersCsv = await fetch(`${baseUrl}/api/admin/export/learners.csv`, {
+    headers: { 'X-Admin-Key': ADMIN_KEY },
+  });
+  assert.equal(usersCsv.status, 200);
+  assert.ok((await usersCsv.text()).includes('ada@wakirike.org'));
+
+  const payCsv = await fetch(`${baseUrl}/api/admin/export/payments.csv`, {
+    headers: { 'X-Admin-Key': ADMIN_KEY },
+  });
+  assert.equal(payCsv.status, 200);
+  assert.ok((await payCsv.text()).includes('GTB-2026-001'));
+});
