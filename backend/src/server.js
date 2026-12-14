@@ -44,6 +44,8 @@ export function createBackendServer(options = {}) {
   const store = new ContentStore(rootDir);
   store.ensureDefaultAdmin(defaultAdminEmail, defaultAdminPassword);
   const adminHtmlPath = path.join(DEFAULT_ROOT, 'public', 'admin.html');
+  const bundledContentPath = options.bundledContentPath || path.resolve(DEFAULT_ROOT, '..', 'assets', 'content', 'content.json');
+  const bundledAssetsRoot = path.resolve(DEFAULT_ROOT, '..', 'assets');
 
   const server = http.createServer(async (req, res) => {
     try {
@@ -71,6 +73,12 @@ export function createBackendServer(options = {}) {
       // ---- Uploaded Media Streaming (supports HTTP 206 Range for video) --
       if (req.method === 'GET' && pathname.startsWith('/uploads/')) {
         serveMediaFile(store, pathname, req, res);
+        return;
+      }
+
+      // ---- Bundled App Assets (for Admin CMS preview of existing audio/images) --
+      if (req.method === 'GET' && pathname.startsWith('/bundled/')) {
+        serveBundledAsset(bundledAssetsRoot, pathname, req, res);
         return;
       }
 
@@ -255,6 +263,22 @@ export function createBackendServer(options = {}) {
           return;
         }
 
+        if (req.method === 'GET' && pathname === '/api/admin/catalog') {
+          const bundled = loadBundledCatalog(bundledContentPath, baseUrl);
+          const uploaded = store.exportPublicFeed(baseUrl);
+          sendJson(res, 200, {
+            bundled,
+            uploaded,
+            totals: {
+              topics: bundled.topics.length + uploaded.topics.length,
+              lessons: bundled.lessons.length + uploaded.lessons.length,
+              items: bundled.items.length + uploaded.items.length,
+              videos: bundled.videos.length + uploaded.videos.length,
+            },
+          });
+          return;
+        }
+
         if (req.method === 'GET' && pathname === '/api/admin/users') {
           sendJson(res, 200, { admins: store.listAdmins() });
           return;
@@ -405,6 +429,79 @@ function serveMediaFile(store, pathname, req, res) {
     sendJson(res, 404, { error: 'Media file not found' });
     return;
   }
+  streamFile(fullPath, req, res);
+}
+
+function serveBundledAsset(assetsRoot, pathname, req, res) {
+  const rel = pathname.replace(/^\/bundled\/(?:assets\/)?/, '');
+  const clean = path.normalize(rel);
+  if (clean.startsWith('..') || path.isAbsolute(clean)) {
+    sendJson(res, 404, { error: 'Asset not found' });
+    return;
+  }
+  const fullPath = path.join(assetsRoot, clean);
+  if (!fullPath.startsWith(assetsRoot) || !fs.existsSync(fullPath)) {
+    sendJson(res, 404, { error: 'Asset not found' });
+    return;
+  }
+  streamFile(fullPath, req, res);
+}
+
+function loadBundledCatalog(contentPath, baseUrl) {
+  if (!contentPath || !fs.existsSync(contentPath)) {
+    return { groups: [], topics: [], lessons: [], items: [], videos: [] };
+  }
+  try {
+    const raw = JSON.parse(fs.readFileSync(contentPath, 'utf8'));
+    const assetUrl = (p) => (p ? `${baseUrl}/bundled/${p.replace(/^\/+/, '')}` : '');
+    const topics = [];
+    const lessons = [];
+    for (const t of raw.topics || []) {
+      topics.push({
+        id: t.id,
+        title: t.title,
+        subtitle: t.subtitle || '',
+        group: t.group || '',
+        icon: assetUrl(t.icon),
+        lessonCount: (t.lessons || []).length,
+        bundled: true,
+      });
+      for (const l of t.lessons || []) {
+        lessons.push({
+          id: l.id,
+          topicId: t.id,
+          topicTitle: t.title,
+          title: l.title,
+          items: l.items || [],
+          bundled: true,
+        });
+      }
+    }
+    const items = (raw.items || []).map((i) => ({
+      id: i.id,
+      topic: i.topic,
+      type: i.type,
+      english: i.english,
+      kirikeni: i.kirikeni || '',
+      audio: assetUrl(i.audio),
+      image: assetUrl(i.image),
+      bundled: true,
+    }));
+    const videos = (raw.videos || []).map((v) => ({
+      id: v.id,
+      title: v.title,
+      topic: v.topic || null,
+      videoUrl: `https://www.youtube.com/watch?v=${v.id}`,
+      isUploaded: false,
+      bundled: true,
+    }));
+    return { groups: raw.groups || [], topics, lessons, items, videos };
+  } catch {
+    return { groups: [], topics: [], lessons: [], items: [], videos: [] };
+  }
+}
+
+function streamFile(fullPath, req, res) {
   const stat = fs.statSync(fullPath);
   const ext = path.extname(fullPath).toLowerCase();
   const contentType = MIME_BY_EXT[ext] || 'application/octet-stream';

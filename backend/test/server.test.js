@@ -182,6 +182,20 @@ test('Upload audio & publish a new lesson into an existing topic', async () => {
   assert.equal(feed.items[0].audio, audio.url);
 });
 
+test('GET /api/admin/catalog returns existing bundled app content + uploaded counts', async () => {
+  const res = await fetch(`${baseUrl}/api/admin/catalog`, {
+    headers: { 'X-Admin-Key': ADMIN_KEY },
+  });
+  assert.equal(res.status, 200);
+  const data = await res.json();
+  assert.equal(data.bundled.topics.length, 29);
+  assert.equal(data.bundled.lessons.length, 129);
+  assert.equal(data.bundled.items.length, 1047);
+  assert.equal(data.bundled.videos.length, 14);
+  assert.ok(data.totals.lessons >= 129);
+  assert.ok(data.totals.items >= 1047);
+});
+
 test('Paystack webhook verifies HMAC-SHA512 and activates user subscription', async () => {
   const body = JSON.stringify({
     event: 'charge.success',

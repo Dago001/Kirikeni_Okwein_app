@@ -183,10 +183,10 @@
 
     <main>
       <div class="stats">
-        <div class="stat"><div class="val" id="statLessons">0</div><div class="lbl">Uploaded Lessons</div></div>
-        <div class="stat"><div class="val" id="statItems">0</div><div class="lbl">Uploaded Words / Cards</div></div>
-        <div class="stat"><div class="val" id="statVideos">0</div><div class="lbl">Uploaded Videos</div></div>
-        <div class="stat"><div class="val" id="statTopics">0</div><div class="lbl">Custom Topics</div></div>
+        <div class="stat"><div class="val" id="statLessons">0</div><div class="lbl" id="lblLessons">Total Lessons</div></div>
+        <div class="stat"><div class="val" id="statItems">0</div><div class="lbl" id="lblItems">Total Words / Cards</div></div>
+        <div class="stat"><div class="val" id="statVideos">0</div><div class="lbl" id="lblVideos">Total Videos</div></div>
+        <div class="stat"><div class="val" id="statTopics">0</div><div class="lbl" id="lblTopics">Total Topics</div></div>
       </div>
 
       <div class="tabs">
@@ -297,14 +297,26 @@
       <!-- LIBRARY TAB -->
       <section id="tab-library" class="card hidden">
         <div class="row" style="justify-content: space-between;">
-          <h2>Published Backend Content</h2>
-          <a href="/api/content" target="_blank" style="color: var(--primary); font-weight: 700;">View JSON Feed (/api/content)</a>
+          <h2>All App &amp; Website Content</h2>
+          <a href="/api/content" target="_blank" style="color: var(--primary); font-weight: 700;">View Upload Feed (/api/content)</a>
         </div>
-        <h3>Videos</h3>
+        <div class="grid-2" style="margin: 12px 0 18px;">
+          <div>
+            <label>Search existing &amp; uploaded words/lessons</label>
+            <input id="libSearch" placeholder="Type to filter by title, English, or Kirikeni..." oninput="renderLibrary()" />
+          </div>
+          <div>
+            <label>Filter by topic</label>
+            <select id="libTopicFilter" onchange="renderLibrary()"></select>
+          </div>
+        </div>
+        <h3>Videos (<span id="cntVideos">0</span>)</h3>
         <div id="listVideos"></div>
-        <h3>Lessons</h3>
+        <h3>Lessons (<span id="cntLessons">0</span>)</h3>
         <div id="listLessons"></div>
-        <h3>Custom Topics</h3>
+        <h3>Words &amp; Audio Preview (<span id="cntItems">0</span>)</h3>
+        <div id="listItems"></div>
+        <h3>Topics (<span id="cntTopics">0</span>)</h3>
         <div id="listTopics"></div>
       </section>
 
@@ -598,42 +610,109 @@
       }
     }
 
-    async function refreshAll() {
-      const [contentRes, usersRes] = await Promise.all([fetch('/api/content'), fetch('/api/admin/users')]);
-      const data = await contentRes.json();
-      document.getElementById('statLessons').textContent = data.lessons.length;
-      document.getElementById('statItems').textContent = data.items.length;
-      document.getElementById('statVideos').textContent = data.videos.length;
-      document.getElementById('statTopics').textContent = data.topics.length;
-      populateTopicSelects(data.topics);
+    let lastCatalog = null;
 
-      document.getElementById('listVideos').innerHTML = data.videos.length
-        ? data.videos.map(v => `
+    function renderLibrary() {
+      if (!lastCatalog) return;
+      const q = (document.getElementById('libSearch').value || '').trim().toLowerCase();
+      const topicFilter = document.getElementById('libTopicFilter').value || '';
+      const allVideos = [...lastCatalog.uploaded.videos, ...lastCatalog.bundled.videos].filter(v =>
+        (!topicFilter || v.topic === topicFilter) &&
+        (!q || (v.title || '').toLowerCase().includes(q) || (v.topic || '').toLowerCase().includes(q))
+      );
+      const allLessons = [...lastCatalog.uploaded.lessons, ...lastCatalog.bundled.lessons].filter(l =>
+        (!topicFilter || l.topicId === topicFilter) &&
+        (!q || (l.title || '').toLowerCase().includes(q) || (l.topicId || '').toLowerCase().includes(q))
+      );
+      const allItems = [...lastCatalog.uploaded.items, ...lastCatalog.bundled.items].filter(i =>
+        (!topicFilter || i.topic === topicFilter) &&
+        (!q || (i.english || '').toLowerCase().includes(q) || (i.kirikeni || '').toLowerCase().includes(q) || (i.topic || '').toLowerCase().includes(q))
+      );
+      const allTopics = [...lastCatalog.uploaded.topics, ...lastCatalog.bundled.topics].filter(t =>
+        (!topicFilter || t.id === topicFilter) &&
+        (!q || (t.title || '').toLowerCase().includes(q) || (t.subtitle || '').toLowerCase().includes(q))
+      );
+
+      document.getElementById('cntVideos').textContent = allVideos.length;
+      document.getElementById('cntLessons').textContent = allLessons.length;
+      document.getElementById('cntItems').textContent = allItems.length;
+      document.getElementById('cntTopics').textContent = allTopics.length;
+
+      document.getElementById('listVideos').innerHTML = allVideos.length
+        ? allVideos.map(v => `
             <div class="list-item">
               <div>
-                <strong>${v.title}</strong> <span class="pill">${v.isUploaded ? 'Uploaded Video' : 'YouTube'}</span>
+                <strong>${v.title}</strong>
+                <span class="pill">${v.bundled ? 'Bundled YouTube' : (v.isUploaded ? 'Uploaded Video' : 'CMS YouTube')}</span>
                 <div class="sub">${v.topic ? 'Topic: ' + v.topic : 'General course'}</div>
-                ${v.videoUrl ? `<video controls preload="metadata" src="${v.videoUrl}"></video>` : ''}
+                ${v.isUploaded && v.videoUrl ? `<video controls preload="metadata" src="${v.videoUrl}"></video>` : `<a href="${v.videoUrl}" target="_blank" style="color: var(--primary); font-size: 13px;">Open video ↗</a>`}
               </div>
-              <button class="danger" onclick="removeResource('videos','${v.id}')">Delete</button>
+              ${v.bundled ? '' : `<button class="danger" onclick="removeResource('videos','${v.id}')">Delete</button>`}
             </div>`).join('')
-        : '<p class="sub">No uploaded videos yet.</p>';
+        : '<p class="sub">No matching videos.</p>';
 
-      document.getElementById('listLessons').innerHTML = data.lessons.length
-        ? data.lessons.map(l => `
+      document.getElementById('listLessons').innerHTML = allLessons.length
+        ? allLessons.slice(0, 40).map(l => `
             <div class="list-item">
-              <div><strong>${l.title}</strong> <span class="pill">${l.topicId}</span> · ${(l.items || []).length} cards</div>
-              <button class="danger" onclick="removeResource('lessons','${l.id}')">Delete</button>
-            </div>`).join('')
-        : '<p class="sub">No uploaded lessons yet.</p>';
+              <div>
+                <strong>${l.title}</strong> <span class="pill">${l.topicTitle || l.topicId}</span>
+                <span class="pill">${l.bundled ? 'In App' : 'Uploaded'}</span>
+                · ${(l.items || []).length} words
+              </div>
+              ${l.bundled ? '' : `<button class="danger" onclick="removeResource('lessons','${l.id}')">Delete</button>`}
+            </div>`).join('') + (allLessons.length > 40 ? `<p class="sub">Showing first 40 of ${allLessons.length} lessons — use Search or Topic filter to narrow.</p>` : '')
+        : '<p class="sub">No matching lessons.</p>';
 
-      document.getElementById('listTopics').innerHTML = data.topics.length
-        ? data.topics.map(t => `
+      document.getElementById('listItems').innerHTML = allItems.length
+        ? allItems.slice(0, 30).map(i => `
             <div class="list-item">
-              <div><strong>${t.title}</strong> <span class="pill">${t.group}</span></div>
-              <button class="danger" onclick="removeResource('topics','${t.id}')">Delete</button>
+              <div>
+                <strong>${i.english}</strong> ${i.kirikeni ? `— <em>${i.kirikeni}</em>` : '<span class="sub">(no spelling yet)</span>'}
+                <span class="pill">${i.topic}</span>
+                <span class="pill">${i.bundled ? 'In App' : 'Uploaded'}</span>
+              </div>
+              ${i.audio ? `<audio controls preload="none" src="${i.audio}" style="height: 32px;"></audio>` : ''}
+            </div>`).join('') + (allItems.length > 30 ? `<p class="sub">Showing first 30 of ${allItems.length} words — use Search or Topic filter to find any word.</p>` : '')
+        : '<p class="sub">No matching words.</p>';
+
+      document.getElementById('listTopics').innerHTML = allTopics.length
+        ? allTopics.map(t => `
+            <div class="list-item">
+              <div>
+                <strong>${t.title}</strong> <span class="pill">${t.group}</span>
+                <span class="pill">${t.bundled ? 'In App' : 'Custom'}</span>
+                <div class="sub">${t.subtitle || ''}</div>
+              </div>
+              ${t.bundled ? '' : `<button class="danger" onclick="removeResource('topics','${t.id}')">Delete</button>`}
             </div>`).join('')
-        : '<p class="sub">No custom topics yet.</p>';
+        : '<p class="sub">No matching topics.</p>';
+    }
+
+    async function refreshAll() {
+      const [catRes, usersRes] = await Promise.all([fetch('/api/admin/catalog'), fetch('/api/admin/users')]);
+      const cat = await catRes.json();
+      lastCatalog = cat;
+      const up = cat.uploaded;
+      const tot = cat.totals;
+
+      document.getElementById('statLessons').textContent = tot.lessons;
+      document.getElementById('lblLessons').textContent = `Total Lessons (${up.lessons.length} uploaded)`;
+      document.getElementById('statItems').textContent = tot.items;
+      document.getElementById('lblItems').textContent = `Total Words (${up.items.length} uploaded)`;
+      document.getElementById('statVideos').textContent = tot.videos;
+      document.getElementById('lblVideos').textContent = `Total Videos (${up.videos.length} uploaded)`;
+      document.getElementById('statTopics').textContent = tot.topics;
+      document.getElementById('lblTopics').textContent = `Total Topics (${up.topics.length} custom)`;
+
+      populateTopicSelects(up.topics);
+      const libSel = document.getElementById('libTopicFilter');
+      const curFilter = libSel.value;
+      const allT = [...cat.bundled.topics, ...up.topics];
+      libSel.innerHTML = '<option value="">All topics (' + allT.length + ')</option>' +
+        allT.map(t => `<option value="${t.id}">${t.title}${t.bundled ? '' : ' (Custom)'}</option>`).join('');
+      if (curFilter) libSel.value = curFilter;
+
+      renderLibrary();
 
       if (usersRes.ok) {
         const usersData = await usersRes.json();
