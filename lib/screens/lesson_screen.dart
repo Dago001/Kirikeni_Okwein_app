@@ -259,7 +259,7 @@ class _Flashcard extends StatelessWidget {
               const SizedBox(height: 8),
               Align(
                 alignment: Alignment.centerLeft,
-                child: Text('Hear it in a sentence', style: context.text.titleSmall?.copyWith(fontWeight: FontWeight.w800)),
+                child: Text('Different sounds', style: context.text.titleSmall?.copyWith(fontWeight: FontWeight.w800)),
               ),
               const SizedBox(height: 8),
               Wrap(spacing: 10, runSpacing: 10, children: [
