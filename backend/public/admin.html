@@ -248,7 +248,7 @@
           <a href="/api/admin/export/learners.csv"><button class="secondary" type="button">Export Users CSV</button></a>
         </div>
         <div class="grid-2" style="margin-bottom: 14px;">
-          <div><label>Search learners</label><input id="userSearch" placeholder="Search by name, email, or UID..." oninput="renderUsers()" /></div>
+          <div><label>Search learners</label><input id="userSearch" type="search" name="learner_filter_q" autocomplete="off" placeholder="Search by name, email, or UID..." oninput="renderUsers()" /></div>
           <div>
             <label>Filter by plan</label>
             <select id="userFilter" onchange="renderUsers()">
@@ -400,7 +400,7 @@
           <a href="/api/content" target="_blank" style="color: var(--primary); font-weight: 700;">View Upload Feed (/api/content)</a>
         </div>
         <div class="grid-2" style="margin: 12px 0 18px;">
-          <div><label>Search existing &amp; uploaded words/lessons</label><input id="libSearch" placeholder="Type to filter by title, English, or Kirikeni..." oninput="renderLibrary()" /></div>
+          <div><label>Search existing &amp; uploaded words/lessons</label><input id="libSearch" type="search" name="catalog_filter_q" autocomplete="off" placeholder="Type to filter by title, English, or Kirikeni..." oninput="renderLibrary()" /></div>
           <div><label>Filter by topic</label><select id="libTopicFilter" onchange="renderLibrary()"></select></div>
         </div>
         <h3>Videos (<span id="cntVideos">0</span>)</h3>
@@ -486,6 +486,8 @@
       document.getElementById('appView').classList.toggle('hidden', !admin);
       if (admin) {
         document.getElementById('adminBadge').textContent = `${admin.name} (${admin.email})`;
+        document.getElementById('userSearch').value = '';
+        document.getElementById('libSearch').value = '';
         refreshAll();
       }
     }
