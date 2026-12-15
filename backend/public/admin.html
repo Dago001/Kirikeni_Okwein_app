@@ -197,10 +197,10 @@
     <main>
       <!-- TOP EXECUTIVE KPI CARDS -->
       <div class="stats">
-        <div class="stat"><div class="val" id="statUsers">0</div><div class="lbl" id="lblUsers">Registered Users</div></div>
-        <div class="stat green"><div class="val" id="statPaid">0</div><div class="lbl" id="lblPaid">Paid Subscribers</div></div>
-        <div class="stat green"><div class="val" id="statRevNgn">₦0</div><div class="lbl">Total Revenue (NGN)</div></div>
-        <div class="stat amber"><div class="val" id="statRevUsd">$0</div><div class="lbl">Total Revenue (USD)</div></div>
+        <div class="stat" data-superadmin-only><div class="val" id="statUsers">0</div><div class="lbl" id="lblUsers">Registered Users</div></div>
+        <div class="stat green" data-superadmin-only><div class="val" id="statPaid">0</div><div class="lbl" id="lblPaid">Paid Subscribers</div></div>
+        <div class="stat green" data-superadmin-only><div class="val" id="statRevNgn">₦0</div><div class="lbl">Total Revenue (NGN)</div></div>
+        <div class="stat amber" data-superadmin-only><div class="val" id="statRevUsd">$0</div><div class="lbl">Total Revenue (USD)</div></div>
         <div class="stat"><div class="val" id="statLessons">0</div><div class="lbl" id="lblLessons">Total Lessons</div></div>
         <div class="stat"><div class="val" id="statItems">0</div><div class="lbl" id="lblItems">Total Words</div></div>
         <div class="stat"><div class="val" id="statVideos">0</div><div class="lbl" id="lblVideos">Total Videos</div></div>
@@ -208,14 +208,15 @@
       </div>
 
       <div class="tabs">
-        <button class="tab active" onclick="showTab('overview', this)">Overview</button>
-        <button class="tab" onclick="showTab('users', this)">Registered Users</button>
-        <button class="tab" onclick="showTab('payments', this)">Payments &amp; Revenue</button>
-        <button class="tab" onclick="showTab('video', this)">Upload Video</button>
-        <button class="tab" onclick="showTab('lesson', this)">Upload Lesson</button>
-        <button class="tab" onclick="showTab('topic', this)">Create Topic</button>
-        <button class="tab" onclick="showTab('library', this)">All Content</button>
-        <button class="tab" onclick="showTab('admins', this)">Admins &amp; Audit Log</button>
+        <button class="tab active" id="tabBtn-overview" data-superadmin-only onclick="showTab('overview', this)">Overview</button>
+        <button class="tab" id="tabBtn-users" data-superadmin-only onclick="showTab('users', this)">Registered Users</button>
+        <button class="tab" id="tabBtn-payments" data-superadmin-only onclick="showTab('payments', this)">Payments &amp; Revenue</button>
+        <button class="tab" id="tabBtn-video" onclick="showTab('video', this)">Upload Video</button>
+        <button class="tab" id="tabBtn-lesson" onclick="showTab('lesson', this)">Upload Lesson</button>
+        <button class="tab" id="tabBtn-topic" onclick="showTab('topic', this)">Create Topic</button>
+        <button class="tab" id="tabBtn-library" onclick="showTab('library', this)">All Content</button>
+        <button class="tab" id="tabBtn-admins" data-superadmin-only onclick="showTab('admins', this)">Admins &amp; Audit Log</button>
+        <button class="tab" id="tabBtn-account" onclick="showTab('account', this)">My Password</button>
       </div>
 
       <!-- OVERVIEW TAB -->
@@ -445,6 +446,17 @@
           <div id="listAuditLogs"></div>
         </div>
       </section>
+
+      <!-- MY PASSWORD TAB (All Roles) -->
+      <section id="tab-account" class="card hidden">
+        <h2 style="margin-top: 0;">Change My Password</h2>
+        <p class="sub">Keep your Teacher/Admin account secure by using a strong password.</p>
+        <div class="grid-2" style="margin-top: 12px;">
+          <div><label>Current Password</label><input id="curPass" type="password" autocomplete="current-password" /></div>
+          <div><label>New Password (6+ characters)</label><input id="newPass" type="password" autocomplete="new-password" /></div>
+        </div>
+        <div style="margin-top: 14px;"><button onclick="changeOwnPassword()">Update Password</button></div>
+      </section>
     </main>
   </div>
 
@@ -465,6 +477,7 @@
 
     let lastCatalog = null;
     let lastOverview = null;
+    let currentAdmin = null;
     let userSearchTouched = false;
     let libSearchTouched = false;
 
@@ -487,16 +500,42 @@
     }
 
     function showAuthState(admin) {
+      currentAdmin = admin;
       document.getElementById('loginView').classList.toggle('hidden', Boolean(admin));
       document.getElementById('appView').classList.toggle('hidden', !admin);
       if (admin) {
-        document.getElementById('adminBadge').textContent = `${admin.name} (${admin.email})`;
+        const isSuper = admin.role === 'superadmin';
+        const roleLabel = isSuper ? 'Super Admin' : 'Teacher / Editor';
+        document.getElementById('adminBadge').textContent = `${admin.name} · ${roleLabel} (${admin.email})`;
+        for (const el of document.querySelectorAll('[data-superadmin-only]')) {
+          el.classList.toggle('hidden', !isSuper);
+        }
         userSearchTouched = false;
         libSearchTouched = false;
         document.getElementById('userSearch').value = '';
         document.getElementById('libSearch').value = '';
+        // Open Overview for Super Admin, or Upload Video for Teacher / Editor
+        const defaultTab = isSuper ? 'overview' : 'video';
+        showTab(defaultTab, document.getElementById('tabBtn-' + defaultTab));
         refreshAll();
       }
+    }
+
+    async function changeOwnPassword() {
+      try {
+        const currentPassword = document.getElementById('curPass').value;
+        const newPassword = document.getElementById('newPass').value;
+        const res = await fetch('/api/admin/change-password', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ currentPassword, newPassword }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Could not update password');
+        document.getElementById('curPass').value = '';
+        document.getElementById('newPass').value = '';
+        toast('Password updated successfully!');
+      } catch (e) { toast('Error: ' + e.message); }
     }
 
     async function checkSession() {
@@ -869,26 +908,12 @@
     }
 
     async function refreshAll() {
-      const [ovRes, catRes, usersRes] = await Promise.all([
-        fetch('/api/admin/overview'),
-        fetch('/api/admin/catalog'),
-        fetch('/api/admin/users'),
-      ]);
-      const ov = await ovRes.json();
+      const isSuper = currentAdmin && currentAdmin.role === 'superadmin';
+      const catRes = await fetch('/api/admin/catalog');
       const cat = await catRes.json();
-      lastOverview = ov;
       lastCatalog = cat;
-
-      const a = ov.analytics;
       const up = cat.uploaded;
       const tot = cat.totals;
-
-      document.getElementById('statUsers').textContent = a.totalUsers;
-      document.getElementById('lblUsers').textContent = `Registered Users (${a.activeLast7d} active 7d)`;
-      document.getElementById('statPaid').textContent = a.paidUsers;
-      document.getElementById('lblPaid').textContent = `Paid (${a.monthlyUsers} mo · ${a.annualUsers} yr)`;
-      document.getElementById('statRevNgn').textContent = fmtMoney(a.revenueNgn, 'NGN');
-      document.getElementById('statRevUsd').textContent = fmtMoney(a.revenueUsd, 'USD');
 
       document.getElementById('statLessons').textContent = tot.lessons;
       document.getElementById('lblLessons').textContent = `Total Lessons (${up.lessons.length} uploaded)`;
@@ -899,25 +924,6 @@
       document.getElementById('statTopics').textContent = tot.topics;
       document.getElementById('lblTopics').textContent = `Total Topics (${up.topics.length} custom)`;
 
-      document.getElementById('overviewPayments').innerHTML = ov.payments.length
-        ? ov.payments.slice(0, 6).map(p => `
-            <div class="list-item">
-              <div><strong>${p.learnerName || p.email || p.uid}</strong> <span class="pill paid">${p.plan}</span><div class="sub">${p.provider} · ${fmtDate(p.createdAt)}</div></div>
-              <strong>${fmtMoney(p.amount, p.currency)}</strong>
-            </div>`).join('')
-        : '<p class="sub">No payments yet.</p>';
-
-      document.getElementById('overviewUsers').innerHTML = ov.learners.length
-        ? ov.learners.slice(0, 6).map(l => `
-            <div class="list-item">
-              <div><strong>${l.name || 'Unnamed learner'}</strong><div class="sub">${l.email || l.uid} · ${l.xp} XP</div></div>
-              <span class="pill ${l.subscription.entitled ? 'paid' : 'free'}">${l.subscription.entitled ? l.subscription.plan.toUpperCase() : 'FREE'}</span>
-            </div>`).join('')
-        : '<p class="sub">No registered learners yet.</p>';
-
-      renderUsers();
-      renderPayments();
-
       populateTopicSelects(up.topics);
       const libSel = document.getElementById('libTopicFilter');
       const curFilter = libSel.value;
@@ -927,20 +933,58 @@
       if (curFilter) libSel.value = curFilter;
       renderLibrary();
 
-      document.getElementById('listAuditLogs').innerHTML = ov.auditLogs.length
-        ? ov.auditLogs.slice(0, 40).map(log => `
-            <div class="list-item">
-              <div><span class="pill">${log.action}</span> <strong>${log.actor}</strong> → ${log.target} <span class="sub">${log.details}</span></div>
-              <span class="sub">${fmtDate(log.createdAt)}</span>
-            </div>`).join('')
-        : '<p class="sub">No audit events yet.</p>';
+      if (!isSuper) return;
+
+      const [ovRes, usersRes] = await Promise.all([
+        fetch('/api/admin/overview'),
+        fetch('/api/admin/users'),
+      ]);
+      if (ovRes.ok) {
+        const ov = await ovRes.json();
+        lastOverview = ov;
+        const a = ov.analytics;
+
+        document.getElementById('statUsers').textContent = a.totalUsers;
+        document.getElementById('lblUsers').textContent = `Registered Users (${a.activeLast7d} active 7d)`;
+        document.getElementById('statPaid').textContent = a.paidUsers;
+        document.getElementById('lblPaid').textContent = `Paid (${a.monthlyUsers} mo · ${a.annualUsers} yr)`;
+        document.getElementById('statRevNgn').textContent = fmtMoney(a.revenueNgn, 'NGN');
+        document.getElementById('statRevUsd').textContent = fmtMoney(a.revenueUsd, 'USD');
+
+        document.getElementById('overviewPayments').innerHTML = ov.payments.length
+          ? ov.payments.slice(0, 6).map(p => `
+              <div class="list-item">
+                <div><strong>${p.learnerName || p.email || p.uid}</strong> <span class="pill paid">${p.plan}</span><div class="sub">${p.provider} · ${fmtDate(p.createdAt)}</div></div>
+                <strong>${fmtMoney(p.amount, p.currency)}</strong>
+              </div>`).join('')
+          : '<p class="sub">No payments yet.</p>';
+
+        document.getElementById('overviewUsers').innerHTML = ov.learners.length
+          ? ov.learners.slice(0, 6).map(l => `
+              <div class="list-item">
+                <div><strong>${l.name || 'Unnamed learner'}</strong><div class="sub">${l.email || l.uid} · ${l.xp} XP</div></div>
+                <span class="pill ${l.subscription.entitled ? 'paid' : 'free'}">${l.subscription.entitled ? l.subscription.plan.toUpperCase() : 'FREE'}</span>
+              </div>`).join('')
+          : '<p class="sub">No registered learners yet.</p>';
+
+        renderUsers();
+        renderPayments();
+
+        document.getElementById('listAuditLogs').innerHTML = ov.auditLogs.length
+          ? ov.auditLogs.slice(0, 40).map(log => `
+              <div class="list-item">
+                <div><span class="pill">${log.action}</span> <strong>${log.actor}</strong> → ${log.target} <span class="sub">${log.details}</span></div>
+                <span class="sub">${fmtDate(log.createdAt)}</span>
+              </div>`).join('')
+          : '<p class="sub">No audit events yet.</p>';
+      }
 
       if (usersRes.ok) {
         const usersData = await usersRes.json();
         document.getElementById('listAdmins').innerHTML = usersData.admins.map(adm => `
           <div class="list-item">
-            <div><strong>${adm.name}</strong> (${adm.email}) <span class="pill">${adm.role}</span></div>
-            <button class="danger sm" onclick="removeResource('users','${adm.id}')">Remove</button>
+            <div><strong>${adm.name}</strong> (${adm.email}) <span class="pill">${adm.role}</span> ${adm.id === currentAdmin.id ? '<span class="pill paid">You</span>' : ''}</div>
+            ${adm.id === currentAdmin.id ? '' : `<button class="danger sm" onclick="removeResource('users','${adm.id}')">Remove</button>`}
           </div>`).join('');
       }
     }

@@ -47,10 +47,11 @@ export function createBackendServer(options = {}) {
   const adminHtmlPath = path.join(DEFAULT_ROOT, 'public', 'admin.html');
   const bundledContentPath = options.bundledContentPath || path.resolve(DEFAULT_ROOT, '..', 'assets', 'content', 'content.json');
   const bundledAssetsRoot = path.resolve(DEFAULT_ROOT, '..', 'assets');
+  const loginAttempts = new Map(); // ip -> { count, resetAt }
 
   const server = http.createServer(async (req, res) => {
     try {
-      setCors(res);
+      setSecurityAndCorsHeaders(res);
       if (req.method === 'OPTIONS') {
         res.writeHead(204);
         res.end();
@@ -342,17 +343,27 @@ export function createBackendServer(options = {}) {
         return;
       }
 
-      // ---- Admin Auth (Login / Logout) --------------------------------
+      // ---- Admin Auth (Login / Logout with brute-force rate limit) ----
       if (req.method === 'POST' && pathname === '/api/admin/login') {
+        const ip = String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || 'unknown').split(',')[0].trim();
+        const now = Date.now();
+        const entry = loginAttempts.get(ip);
+        if (entry && entry.resetAt > now && entry.count >= 15) {
+          sendJson(res, 429, { error: 'Too many failed login attempts. Try again in 15 minutes.' });
+          return;
+        }
         const body = await readJson(req);
         const admin = store.findAdminByEmail(body.email);
         if (!admin || !verifyPassword(body.password, admin.passwordHash)) {
+          const next = entry && entry.resetAt > now ? { count: entry.count + 1, resetAt: entry.resetAt } : { count: 1, resetAt: now + 15 * 60_000 };
+          loginAttempts.set(ip, next);
           sendJson(res, 401, { error: 'Invalid email or password.' });
           return;
         }
+        loginAttempts.delete(ip);
         const safe = { id: admin.id, email: admin.email, name: admin.name, role: admin.role };
         const token = signSessionToken(safe, sessionSecret);
-        store.logAudit({ actor: admin.email, action: 'admin_login', target: admin.email });
+        store.logAudit({ actor: admin.email, action: 'admin_login', target: `${admin.role}` });
         res.setHeader('Set-Cookie', `${SESSION_COOKIE}=${encodeURIComponent(token)}; HttpOnly; SameSite=Lax; Path=/; Max-Age=86400`);
         sendJson(res, 200, { token, admin: safe });
         return;
@@ -377,7 +388,17 @@ export function createBackendServer(options = {}) {
           return;
         }
 
+        // ---- Super Admin ONLY endpoints (strict server-side RBAC) -----
+        const isSuperAdmin = currentAdmin.role === 'superadmin';
+        const requireSuperAdmin = () => {
+          if (isSuperAdmin) return true;
+          store.logAudit({ actor: currentAdmin.email, action: 'rbac_denied', target: `${req.method} ${pathname}` });
+          sendJson(res, 403, { error: 'Forbidden. Super Admin permissions are required for this action.' });
+          return false;
+        };
+
         if (req.method === 'GET' && pathname === '/api/admin/overview') {
+          if (!requireSuperAdmin()) return;
           const bundled = loadBundledCatalog(bundledContentPath, baseUrl);
           const uploaded = store.exportPublicFeed(baseUrl);
           sendJson(res, 200, {
@@ -396,6 +417,7 @@ export function createBackendServer(options = {}) {
         }
 
         if (req.method === 'POST' && pathname === '/api/admin/learners/grant') {
+          if (!requireSuperAdmin()) return;
           const body = await readJson(req);
           const email = String(body.email || '').trim().toLowerCase();
           const uid = String(body.uid || '').trim() || (email ? `usr_${email.replace(/[^a-z0-9]/g, '_')}` : '');
@@ -451,6 +473,7 @@ export function createBackendServer(options = {}) {
         }
 
         if (req.method === 'GET' && pathname === '/api/admin/export/learners.csv') {
+          if (!requireSuperAdmin()) return;
           const rows = [
             ['uid', 'name', 'email', 'platform', 'plan', 'active', 'provider', 'expiresAt', 'xp', 'lessons', 'words', 'streak', 'lastSeenAt'],
             ...store.listLearners().map((l) => [
@@ -474,6 +497,7 @@ export function createBackendServer(options = {}) {
         }
 
         if (req.method === 'GET' && pathname === '/api/admin/export/payments.csv') {
+          if (!requireSuperAdmin()) return;
           const rows = [
             ['id', 'date', 'reference', 'uid', 'email', 'name', 'plan', 'amount', 'currency', 'provider', 'status', 'note'],
             ...store.listPayments().map((p) => [
@@ -512,20 +536,29 @@ export function createBackendServer(options = {}) {
         }
 
         if (req.method === 'GET' && pathname === '/api/admin/users') {
+          if (!requireSuperAdmin()) return;
           sendJson(res, 200, { admins: store.listAdmins() });
           return;
         }
 
         if (req.method === 'POST' && pathname === '/api/admin/users') {
+          if (!requireSuperAdmin()) return;
           const body = await readJson(req);
           const created = store.createAdmin(body);
+          store.logAudit({ actor: currentAdmin.email, action: 'admin_created', target: created.email, details: created.role });
           sendJson(res, 201, { admin: created });
           return;
         }
 
         if (req.method === 'DELETE' && pathname.startsWith('/api/admin/users/')) {
+          if (!requireSuperAdmin()) return;
           const id = decodeURIComponent(pathname.slice('/api/admin/users/'.length));
+          if (id === currentAdmin.id) {
+            sendJson(res, 400, { error: 'You cannot delete your own active admin account.' });
+            return;
+          }
           const deleted = store.deleteAdmin(id);
+          if (deleted) store.logAudit({ actor: currentAdmin.email, action: 'admin_deleted', target: id });
           sendJson(res, deleted ? 200 : 404, { deleted, id });
           return;
         }
@@ -623,10 +656,13 @@ export function createBackendServer(options = {}) {
   return { server, store };
 }
 
-function setCors(res) {
+function setSecurityAndCorsHeaders(res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, DELETE, OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization, X-Admin-Key');
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-Frame-Options', 'DENY');
+  res.setHeader('Referrer-Policy', 'no-referrer');
 }
 
 function authenticateAdmin(req, adminKey, sessionSecret, store) {

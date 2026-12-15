@@ -87,6 +87,39 @@ test('Admin email/password login, session token, team creation, and logout', asy
   assert.equal(teacherLogin.status, 200);
   const teacherData = await teacherLogin.json();
   assert.equal(teacherData.admin.role, 'editor');
+
+  // RBAC: Teacher/Editor is strictly forbidden (403) from Super Admin endpoints
+  for (const [method, endpoint] of [
+    ['GET', '/api/admin/overview'],
+    ['GET', '/api/admin/users'],
+    ['POST', '/api/admin/users'],
+    ['POST', '/api/admin/learners/grant'],
+    ['GET', '/api/admin/export/learners.csv'],
+    ['GET', '/api/admin/export/payments.csv'],
+  ]) {
+    const r = await fetch(`${baseUrl}${endpoint}`, {
+      method,
+      headers: {
+        Authorization: `Bearer ${teacherData.token}`,
+        ...(method === 'POST' ? { 'Content-Type': 'application/json' } : {}),
+      },
+      ...(method === 'POST' ? { body: JSON.stringify({}) } : {}),
+    });
+    assert.equal(r.status, 403, `Expected 403 for editor on ${method} ${endpoint}`);
+  }
+
+  // RBAC: Teacher/Editor CAN access content catalog & publish content
+  const catRes = await fetch(`${baseUrl}/api/admin/catalog`, {
+    headers: { Authorization: `Bearer ${teacherData.token}` },
+  });
+  assert.equal(catRes.status, 200);
+
+  // Security: Super Admin cannot delete their own active account
+  const selfDelete = await fetch(`${baseUrl}/api/admin/users/${admin.id}`, {
+    method: 'DELETE',
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  assert.equal(selfDelete.status, 400);
 });
 
 test('Admin endpoints reject missing/invalid admin key', async () => {
