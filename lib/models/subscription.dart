@@ -21,22 +21,36 @@ class SubscriptionStatus {
   final String provider;
   final bool willRenew;
 
+  /// Firebase UID of the account that owns this entitlement.
+  /// Prevents a logged-out guest or another user on the same device from inheriting it.
+  final String ownerUid;
+
   const SubscriptionStatus({
     this.plan = SubscriptionPlan.free,
     this.active = false,
     this.expiresAt,
     this.provider = 'none',
     this.willRenew = false,
+    this.ownerUid = '',
   });
 
   static const free = SubscriptionStatus();
 
-  /// True when the learner currently has full access to all lessons.
+  /// True when the entitlement itself is active and not expired.
   bool get isEntitled {
     if (!active || plan == SubscriptionPlan.free) return false;
     if (expiresAt == null) return true;
     return expiresAt!.isAfter(DateTime.now());
   }
+
+  SubscriptionStatus forOwner(String uid) => SubscriptionStatus(
+        plan: plan,
+        active: active,
+        expiresAt: expiresAt,
+        provider: provider,
+        willRenew: willRenew,
+        ownerUid: uid,
+      );
 
   bool get isSandbox => provider == 'sandbox';
 
@@ -56,6 +70,7 @@ class SubscriptionStatus {
         'expiresAt': expiresAt?.millisecondsSinceEpoch,
         'provider': provider,
         'willRenew': willRenew,
+        'ownerUid': ownerUid,
       };
 
   factory SubscriptionStatus.fromJson(Map<String, dynamic> j) {
@@ -76,6 +91,7 @@ class SubscriptionStatus {
       expiresAt: expiresAt,
       provider: j['provider'] as String? ?? 'none',
       willRenew: j['willRenew'] as bool? ?? false,
+      ownerUid: (j['ownerUid'] as String?) ?? (j['uid'] as String?) ?? '',
     );
   }
 }

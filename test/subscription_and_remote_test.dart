@@ -94,6 +94,24 @@ void main() {
     expect(reloaded.isSubscribed, isFalse);
     expect(reloaded.canAccessLesson(l2), isFalse);
     expect(reloaded.completedLessons.contains(l1.id), isTrue);
+
+    // Account isolation: switching accounts or logging out clears another user's cached plan
+    reloaded.setActiveAccountUid('uid_paid_user');
+    reloaded.setSubscription(SubscriptionStatus(
+      plan: SubscriptionPlan.annual,
+      active: true,
+      expiresAt: DateTime.now().add(const Duration(days: 365)),
+      provider: 'paystack',
+      ownerUid: 'uid_paid_user',
+    ));
+    expect(reloaded.isSubscribed, isTrue);
+
+    reloaded.setActiveAccountUid('uid_unpaid_user');
+    expect(reloaded.isSubscribed, isFalse);
+    expect(reloaded.canAccessLesson(l2), isFalse);
+
+    reloaded.setActiveAccountUid(null);
+    expect(reloaded.isSubscribed, isFalse);
   });
 
   test('ContentRepository merges remote CMS topics, lessons, items, and uploaded videos', () {

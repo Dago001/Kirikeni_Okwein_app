@@ -98,6 +98,7 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
     final sync = context.watch<SyncService>();
     final subs = context.watch<SubscriptionService>();
     final sub = state.subscription;
+    final hasActivePlan = (!sync.available || sync.signedIn) && state.isSubscribed;
 
     return Scaffold(
       appBar: AppBar(title: const Text('Kirikeni Plus')),
@@ -106,7 +107,7 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 680),
             child: ListView(padding: const EdgeInsets.fromLTRB(20, 8, 20, 32), children: [
-          if (sub.isEntitled) ...[
+          if (hasActivePlan) ...[
             _ActivePlanCard(
               status: sub,
               email: sync.user?.email,
@@ -158,7 +159,7 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
           _benefit(context, Icons.devices_rounded, 'One account on every device', 'Continue seamlessly across okwein.wakirike.org, Android & iPhone.'),
           _benefit(context, Icons.wifi_off_rounded, 'Offline learning included', 'Study anywhere—your progress syncs automatically when online.'),
           _benefit(context, Icons.security_rounded, 'Safe if you lose your phone', 'Sign in with your email on a new device to restore everything.'),
-          if (!sub.isEntitled) ...[
+          if (!hasActivePlan) ...[
             if (kIsWeb) ...[
               const SizedBox(height: 12),
               Text('Payment method on web', style: context.text.titleSmall?.copyWith(fontWeight: FontWeight.w800)),

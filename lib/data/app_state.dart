@@ -58,6 +58,10 @@ class AppState extends ChangeNotifier {
   bool editorMode = false;
   SubscriptionStatus subscription = SubscriptionStatus.free;
 
+  /// Currently authenticated Firebase UID (in-memory only, set by SubscriptionService).
+  /// When Cloud is active, a subscription is ONLY valid when logged in and matching this UID.
+  String? activeAccountUid;
+
   // Progress
   int xp = 0;
   int streak = 0;
@@ -98,8 +102,16 @@ class AppState extends ChangeNotifier {
   bool isLearned(String itemId) => progress.containsKey(itemId);
   bool isFavourite(String itemId) => favourites.contains(itemId);
 
-  /// True when the learner has an active Monthly or Annual subscription.
-  bool get isSubscribed => subscription.isEntitled;
+  /// True ONLY when an authenticated user (when Cloud is active) owns an active,
+  /// non-expired Monthly or Annual subscription. Guests are NEVER subscribed.
+  bool get isSubscribed {
+    if (!subscription.isEntitled) return false;
+    if (Cloud.ready) {
+      if (activeAccountUid == null || activeAccountUid!.isEmpty) return false;
+      if (subscription.ownerUid != activeAccountUid) return false;
+    }
+    return true;
+  }
 
   /// Only the Introduction lesson (Alphabet · Lesson 1) is free for guests.
   /// All other lessons require an active Monthly or Yearly subscription.
@@ -204,6 +216,14 @@ class AppState extends ChangeNotifier {
   void setEditorMode(bool v) => _set(() => editorMode = v);
   void setShareUsage(bool v) => _set(() => shareUsage = v);
   void setSubscription(SubscriptionStatus status) => _set(() => subscription = status);
+  void setActiveAccountUid(String? uid) {
+    if (activeAccountUid == uid) return;
+    activeAccountUid = uid;
+    if (uid == null || (subscription.ownerUid.isNotEmpty && subscription.ownerUid != uid)) {
+      subscription = SubscriptionStatus.free;
+    }
+    _commit();
+  }
   void setReminder({required bool enabled, int? hour, int? minute}) => _set(() {
         reminderEnabled = enabled;
         reminderHour = hour ?? reminderHour;
@@ -223,6 +243,7 @@ class AppState extends ChangeNotifier {
   /// Clears the current learner's personal session data from this device on sign-out
   /// (keeping device theme/audio settings) and returns the app to the main welcome page.
   void signOutLocalSession() {
+    activeAccountUid = null;
     learnerName = '';
     onboarded = false;
     subscription = SubscriptionStatus.free;

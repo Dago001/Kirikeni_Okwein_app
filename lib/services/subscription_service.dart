@@ -68,9 +68,12 @@ class SubscriptionService extends ChangeNotifier {
       } catch (_) {
         current = FirebaseAuth.instance.currentUser;
       }
-      if (current == null && !state.subscription.isSandbox && state.subscription.active) {
+      if (current == null) {
+        state.setActiveAccountUid(null);
         state.setSubscription(SubscriptionStatus.free);
         notifyListeners();
+      } else {
+        state.setActiveAccountUid(current.uid);
       }
     }
     _onAuthChanged();
@@ -101,7 +104,8 @@ class SubscriptionService extends ChangeNotifier {
     if (verifyUri == null) return;
 
     // Never grant a subscription to a logged-out guest from a stale URL parameter.
-    if (Cloud.ready && signedInUser == null && !sync.signedIn) {
+    final activeUser = signedInUser ?? sync.user ?? (Cloud.ready ? FirebaseAuth.instance.currentUser : null);
+    if (Cloud.ready && activeUser == null) {
       clearCheckoutQueryParams();
       return;
     }
@@ -111,9 +115,20 @@ class SubscriptionService extends ChangeNotifier {
       if (res.statusCode != 200) return;
       final data = jsonDecode(res.body) as Map<String, dynamic>;
       if (data['verified'] == true) {
-        state.setSubscription(SubscriptionStatus.fromJson(data));
-        Cloud.log('${provider}_verified', {'plan': data['plan'] ?? 'annual'});
-        notifyListeners();
+        final owner = activeUser?.uid ?? '';
+        // Only unlock if the payment belongs to the signed-in user (by UID or email).
+        final txUid = (data['uid'] as String? ?? '').trim();
+        final txEmail = (data['email'] as String? ?? '').trim().toLowerCase();
+        final userEmail = (activeUser?.email ?? '').trim().toLowerCase();
+        final matchesUser = activeUser == null ||
+            (txUid.isNotEmpty && txUid == owner) ||
+            (txEmail.isNotEmpty && txEmail == userEmail);
+        if (matchesUser) {
+          state.setActiveAccountUid(owner);
+          state.setSubscription(SubscriptionStatus.fromJson(data).forOwner(owner));
+          Cloud.log('${provider}_verified', {'plan': data['plan'] ?? 'annual'});
+          notifyListeners();
+        }
       }
       clearCheckoutQueryParams();
     } catch (e) {
@@ -130,10 +145,8 @@ class SubscriptionService extends ChangeNotifier {
       _sub?.cancel();
       _sub = null;
       _listeningUid = null;
-      // Guests can never hold an active cloud/gateway subscription.
-      if (!state.subscription.isSandbox && state.subscription.active) {
-        state.setSubscription(SubscriptionStatus.free);
-      }
+      state.setActiveAccountUid(null);
+      state.setSubscription(SubscriptionStatus.free);
       notifyListeners();
       return;
     }
@@ -142,16 +155,21 @@ class SubscriptionService extends ChangeNotifier {
     _sub?.cancel();
     _sub = null;
     _listeningUid = uid;
+    state.setActiveAccountUid(uid);
+    // Clear any cached subscription that does not belong to this signed-in UID.
+    if (state.subscription.ownerUid != uid) {
+      state.setSubscription(SubscriptionStatus.free);
+    }
 
     // Immediately verify active Paystack / Flutterwave subscription from server on sign-in
-    // so paid users are never asked to pay again on reload or on a new device.
+    // so paid users stay unlocked and unpaid users NEVER inherit another user's plan.
     _checkGatewaySubscription(uid: uid, email: user?.email ?? '');
 
     _sub = _subscriptionDoc(uid).snapshots().listen(
       (snap) {
         final data = snap.data();
         if (data != null) {
-          _applyIfBetterOrAuthoritative(SubscriptionStatus.fromJson(data));
+          _applyIfBetterOrAuthoritative(SubscriptionStatus.fromJson(data).forOwner(uid));
         }
         error = null;
         notifyListeners();
@@ -189,14 +207,16 @@ class SubscriptionService extends ChangeNotifier {
       final res = await http.get(uri).timeout(const Duration(seconds: 15));
       if (res.statusCode != 200) return state.isSubscribed;
       final data = jsonDecode(res.body) as Map<String, dynamic>;
-      final status = SubscriptionStatus.fromJson(data);
+      final status = SubscriptionStatus.fromJson(data).forOwner(uid);
       if (status.isEntitled) {
         _applyIfBetterOrAuthoritative(status);
         notifyListeners();
         return true;
       }
-      // If cached entitlement already expired past its capture+1mo/1yr date, lock it back to free.
-      if (!state.subscription.isEntitled && state.subscription.active) {
+      // Authoritative: this user has no active Paystack/Flutterwave payment.
+      if (state.subscription.provider == 'paystack' ||
+          state.subscription.provider == 'flutterwave' ||
+          state.subscription.ownerUid != uid) {
         state.setSubscription(SubscriptionStatus.free);
         notifyListeners();
       }
@@ -226,7 +246,7 @@ class SubscriptionService extends ChangeNotifier {
         final snap = await _subscriptionDoc(u.uid).get();
         final data = snap.data();
         if (data != null) {
-          _applyIfBetterOrAuthoritative(SubscriptionStatus.fromJson(data));
+          _applyIfBetterOrAuthoritative(SubscriptionStatus.fromJson(data).forOwner(u.uid));
         }
       }
       return state.isSubscribed;
