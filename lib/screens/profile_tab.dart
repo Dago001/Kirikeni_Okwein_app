@@ -6,8 +6,10 @@ import 'package:provider/provider.dart';
 import '../core/app_theme.dart';
 import '../data/achievements.dart';
 import '../data/app_state.dart';
+import '../services/sync_service.dart';
 import '../widgets/common.dart';
 import 'about_screen.dart';
+import 'auth_screen.dart';
 import 'favourites_screen.dart';
 import 'settings_screen.dart';
 import 'subscription_screen.dart';
@@ -29,6 +31,7 @@ class ProfileTab extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = context.watch<AppState>();
+    final sync = context.watch<SyncService>();
     final (level, levelProgress) = levelFor(s.xp);
     final unlocked = achievements.where((a) => a.unlocked(s)).length;
 
@@ -126,9 +129,51 @@ class ProfileTab extends StatelessWidget {
             trailing: const Icon(Icons.chevron_right_rounded),
             onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const AboutScreen())),
           ),
+          if (sync.signedIn) ...[
+            const Divider(height: 1),
+            ListTile(
+              leading: const Icon(Icons.logout_rounded, color: AppTheme.danger),
+              title: const Text('Log out', style: TextStyle(color: AppTheme.danger, fontWeight: FontWeight.w800)),
+              subtitle: sync.user?.email != null ? Text(sync.user!.email!) : null,
+              onTap: () => _confirmLogout(context, sync),
+            ),
+          ] else if (sync.available) ...[
+            const Divider(height: 1),
+            ListTile(
+              leading: Icon(Icons.login_rounded, color: context.colors.primary),
+              title: const Text('Sign in / Create account', style: TextStyle(fontWeight: FontWeight.w800)),
+              subtitle: const Text('Save your progress and sync across devices'),
+              trailing: const Icon(Icons.chevron_right_rounded),
+              onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const AuthScreen())),
+            ),
+          ],
         ]),
       ),
     ]);
+  }
+
+  Future<void> _confirmLogout(BuildContext context, SyncService sync) async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Log out?'),
+        content: const Text('Your progress and subscription stay linked to your account. You can sign back in anytime to continue.'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancel')),
+          FilledButton(
+            style: FilledButton.styleFrom(backgroundColor: AppTheme.danger, foregroundColor: Colors.white),
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Log out'),
+          ),
+        ],
+      ),
+    );
+    if (ok == true) {
+      await sync.signOut();
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('You have been logged out.')));
+      }
+    }
   }
 }
 
