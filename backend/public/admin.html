@@ -248,7 +248,10 @@
           <a href="/api/admin/export/learners.csv"><button class="secondary" type="button">Export Users CSV</button></a>
         </div>
         <div class="grid-2" style="margin-bottom: 14px;">
-          <div><label>Search learners</label><input id="userSearch" type="search" name="learner_filter_q" autocomplete="off" placeholder="Search by name, email, or UID..." oninput="renderUsers()" /></div>
+          <div>
+            <label>Search learners</label>
+            <input id="userSearch" type="search" name="q_learners_99" autocomplete="new-password" readonly onfocus="this.removeAttribute('readonly')" placeholder="Search by name, email, or UID..." oninput="userSearchTouched = true; renderUsers()" />
+          </div>
           <div>
             <label>Filter by plan</label>
             <select id="userFilter" onchange="renderUsers()">
@@ -400,7 +403,7 @@
           <a href="/api/content" target="_blank" style="color: var(--primary); font-weight: 700;">View Upload Feed (/api/content)</a>
         </div>
         <div class="grid-2" style="margin: 12px 0 18px;">
-          <div><label>Search existing &amp; uploaded words/lessons</label><input id="libSearch" type="search" name="catalog_filter_q" autocomplete="off" placeholder="Type to filter by title, English, or Kirikeni..." oninput="renderLibrary()" /></div>
+          <div><label>Search existing &amp; uploaded words/lessons</label><input id="libSearch" type="search" name="q_catalog_99" autocomplete="new-password" readonly onfocus="this.removeAttribute('readonly')" placeholder="Type to filter by title, English, or Kirikeni..." oninput="libSearchTouched = true; renderLibrary()" /></div>
           <div><label>Filter by topic</label><select id="libTopicFilter" onchange="renderLibrary()"></select></div>
         </div>
         <h3>Videos (<span id="cntVideos">0</span>)</h3>
@@ -462,6 +465,8 @@
 
     let lastCatalog = null;
     let lastOverview = null;
+    let userSearchTouched = false;
+    let libSearchTouched = false;
 
     function fmtDate(ms) {
       if (!ms) return '—';
@@ -486,6 +491,8 @@
       document.getElementById('appView').classList.toggle('hidden', !admin);
       if (admin) {
         document.getElementById('adminBadge').textContent = `${admin.name} (${admin.email})`;
+        userSearchTouched = false;
+        libSearchTouched = false;
         document.getElementById('userSearch').value = '';
         document.getElementById('libSearch').value = '';
         refreshAll();
@@ -593,7 +600,7 @@
 
     function renderUsers() {
       if (!lastOverview) return;
-      const q = (document.getElementById('userSearch').value || '').trim().toLowerCase();
+      const q = userSearchTouched ? (document.getElementById('userSearch').value || '').trim().toLowerCase() : '';
       const filter = document.getElementById('userFilter').value;
       const rows = lastOverview.learners.filter(l => {
         if (filter === 'paid' && !l.subscription.entitled) return false;
@@ -799,7 +806,7 @@
 
     function renderLibrary() {
       if (!lastCatalog) return;
-      const q = (document.getElementById('libSearch').value || '').trim().toLowerCase();
+      const q = libSearchTouched ? (document.getElementById('libSearch').value || '').trim().toLowerCase() : '';
       const topicFilter = document.getElementById('libTopicFilter').value || '';
       const allVideos = [...lastCatalog.uploaded.videos, ...lastCatalog.bundled.videos].filter(v =>
         (!topicFilter || v.topic === topicFilter) &&
