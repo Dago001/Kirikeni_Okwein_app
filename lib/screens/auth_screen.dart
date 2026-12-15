@@ -108,7 +108,10 @@ class _AuthScreenState extends State<AuthScreen> {
     return Scaffold(
       appBar: AppBar(title: Text(_createMode ? 'Create account' : 'Sign in')),
       body: SafeArea(
-        child: ListView(padding: const EdgeInsets.fromLTRB(20, 12, 20, 32), children: [
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 520),
+            child: ListView(padding: const EdgeInsets.fromLTRB(20, 12, 20, 32), children: [
           Text(
             _createMode ? 'Save your lessons & subscription' : 'Welcome back',
             style: context.text.headlineSmall?.copyWith(fontWeight: FontWeight.w900),
@@ -210,6 +213,8 @@ class _AuthScreenState extends State<AuthScreen> {
               ),
             ),
         ]),
+          ),
+        ),
       ),
     );
   }

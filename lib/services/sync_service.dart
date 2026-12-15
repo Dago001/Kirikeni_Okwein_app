@@ -9,6 +9,7 @@ import 'package:http/http.dart' as http;
 import '../core/subscription_config.dart';
 import '../data/app_state.dart';
 import 'cloud.dart';
+import 'url_cleaner.dart';
 
 /// Keeps progress in step across a learner's devices through their account.
 ///
@@ -106,6 +107,7 @@ class SyncService extends ChangeNotifier {
     }
     await FirebaseAuth.instance.signOut();
     state.signOutLocalSession();
+    clearCheckoutQueryParams();
   }
 
   /// Sends a lightweight learner registration/progress heartbeat to the CMS backend

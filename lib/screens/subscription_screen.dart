@@ -102,7 +102,10 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
     return Scaffold(
       appBar: AppBar(title: const Text('Kirikeni Plus')),
       body: SafeArea(
-        child: ListView(padding: const EdgeInsets.fromLTRB(20, 8, 20, 32), children: [
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 680),
+            child: ListView(padding: const EdgeInsets.fromLTRB(20, 8, 20, 32), children: [
           if (sub.isEntitled) ...[
             _ActivePlanCard(
               status: sub,
@@ -227,6 +230,8 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
             ),
           ]),
         ]),
+          ),
+        ),
       ),
     );
   }

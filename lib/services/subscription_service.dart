@@ -11,6 +11,7 @@ import '../data/app_state.dart';
 import '../models/subscription.dart';
 import 'cloud.dart';
 import 'sync_service.dart';
+import 'url_cleaner.dart';
 
 enum WebPaymentGateway {
   paystack,
@@ -89,6 +90,7 @@ class SubscriptionService extends ChangeNotifier {
         Cloud.log('${provider}_verified', {'plan': data['plan'] ?? 'annual'});
         notifyListeners();
       }
+      clearCheckoutQueryParams();
     } catch (e) {
       debugPrint('$provider return verification skipped: $e');
     }
