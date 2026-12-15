@@ -1,7 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../core/app_theme.dart';
 import '../core/subscription_config.dart';
@@ -11,6 +10,7 @@ import '../models/subscription.dart';
 import '../services/subscription_service.dart';
 import '../services/sync_service.dart';
 import 'auth_screen.dart';
+import 'legal_screen.dart';
 
 /// Monthly & Annual subscription screen for `https://okwein.wakirike.org`,
 /// Google Play, and Apple App Store.
@@ -221,12 +221,12 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
           const SizedBox(height: 8),
           Row(mainAxisAlignment: MainAxisAlignment.center, children: [
             TextButton(
-              onPressed: () => launchUrl(Uri.parse(SubscriptionConfig.termsUrl), mode: LaunchMode.externalApplication),
+              onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => LegalScreen.terms())),
               child: const Text('Terms'),
             ),
             const Text('·'),
             TextButton(
-              onPressed: () => launchUrl(Uri.parse(SubscriptionConfig.privacyUrl), mode: LaunchMode.externalApplication),
+              onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => LegalScreen.privacy())),
               child: const Text('Privacy'),
             ),
           ]),
