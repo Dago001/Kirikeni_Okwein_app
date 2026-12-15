@@ -337,12 +337,29 @@ export class ContentStore {
       .sort((a, b) => (b.lastSeenAt || 0) - (a.lastSeenAt || 0));
   }
 
+  findLearnerByEmail(email) {
+    const norm = String(email || '').trim().toLowerCase();
+    if (!norm) return null;
+    return Object.values(this.db.learners).find((l) => l.email === norm) || null;
+  }
+
   recordPayment(payload) {
+    const ref = String(payload.reference || `REF-${Date.now()}`).trim();
+    const existing = this.db.payments.find((p) => p.reference === ref);
+    if (existing) return existing;
+
+    const email = String(payload.email || '').trim().toLowerCase();
+    let uid = String(payload.uid || '').trim();
+    if (!uid && email) {
+      const matched = this.findLearnerByEmail(email);
+      uid = matched?.uid || `usr_${email.replace(/[^a-z0-9]/g, '_')}`;
+    }
+
     const record = {
       id: `pay_${crypto.randomBytes(4).toString('hex')}`,
-      reference: String(payload.reference || `REF-${Date.now()}`).trim(),
-      uid: String(payload.uid || '').trim(),
-      email: String(payload.email || '').trim().toLowerCase(),
+      reference: ref,
+      uid,
+      email,
       learnerName: String(payload.learnerName || '').trim(),
       amount: Number(payload.amount || 0),
       currency: String(payload.currency || 'NGN').toUpperCase(),
@@ -350,7 +367,7 @@ export class ContentStore {
       provider: String(payload.provider || 'paystack').trim(),
       status: String(payload.status || 'succeeded').trim(),
       note: String(payload.note || '').trim(),
-      createdAt: Date.now(),
+      createdAt: Number(payload.createdAt || Date.now()),
     };
     this.db.payments.unshift(record);
     if (record.uid) {

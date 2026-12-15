@@ -397,6 +397,59 @@ export function createBackendServer(options = {}) {
           return false;
         };
 
+        if (req.method === 'POST' && pathname === '/api/admin/sync-paystack') {
+          if (!requireSuperAdmin()) return;
+          if (!paystackSecret) {
+            sendJson(res, 400, { error: 'PAYSTACK_SECRET_KEY is not set on this backend server.' });
+            return;
+          }
+          const psRes = await fetch('https://api.paystack.co/transaction?status=success&perPage=50', {
+            headers: { Authorization: `Bearer ${paystackSecret}` },
+          });
+          const psData = await psRes.json();
+          if (!psRes.ok || !psData.status) {
+            sendJson(res, psRes.status || 400, { error: psData.message || 'Could not fetch Paystack transactions.' });
+            return;
+          }
+          let synced = 0;
+          for (const tx of psData.data || []) {
+            if (tx.status !== 'success') continue;
+            const email = String(tx.customer?.email || '').trim().toLowerCase();
+            const existingLearner = store.findLearnerByEmail(email);
+            const uid = tx.metadata?.uid || existingLearner?.uid || (email ? `usr_${email.replace(/[^a-z0-9]/g, '_')}` : '');
+            const metaPlan = tx.metadata?.plan;
+            const plan = metaPlan === 'monthly' || Number(tx.amount || 0) < 1000000 ? 'monthly' : 'annual';
+            const paidAt = tx.paid_at ? Date.parse(tx.paid_at) : Date.now();
+            const days = plan === 'annual' ? 365 : 30;
+            const beforeCount = store.db.payments.length;
+            store.recordPayment({
+              reference: tx.reference,
+              uid,
+              email,
+              learnerName: existingLearner?.name || [tx.customer?.first_name, tx.customer?.last_name].filter(Boolean).join(' '),
+              amount: Number(tx.amount || 0) / 100,
+              currency: (tx.currency || 'NGN').toUpperCase(),
+              plan,
+              provider: 'paystack',
+              status: 'succeeded',
+              createdAt: Number.isFinite(paidAt) ? paidAt : Date.now(),
+            });
+            if (uid) {
+              store.setSubscription(uid, {
+                plan,
+                active: true,
+                expiresAt: (Number.isFinite(paidAt) ? paidAt : Date.now()) + days * 86400_000,
+                provider: 'paystack',
+                willRenew: true,
+              });
+            }
+            if (store.db.payments.length > beforeCount) synced++;
+          }
+          store.logAudit({ actor: currentAdmin.email, action: 'paystack_synced', target: `${synced} new payment(s)` });
+          sendJson(res, 200, { synced, totalPayments: store.db.payments.length });
+          return;
+        }
+
         if (req.method === 'GET' && pathname === '/api/admin/overview') {
           if (!requireSuperAdmin()) return;
           const bundled = loadBundledCatalog(bundledContentPath, baseUrl);

@@ -318,7 +318,10 @@
         <div class="card">
           <div class="row" style="justify-content: space-between; margin-bottom: 12px;">
             <h2 style="margin: 0;">Payment Transactions</h2>
-            <a href="/api/admin/export/payments.csv"><button class="secondary" type="button">Export Payments CSV</button></a>
+            <div class="row">
+              <button class="secondary" type="button" onclick="syncPaystack()">Sync Paystack Payments</button>
+              <a href="/api/admin/export/payments.csv"><button class="secondary" type="button">Export Payments CSV</button></a>
+            </div>
           </div>
           <div class="table-wrap">
             <table>
@@ -593,6 +596,17 @@
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Upload failed');
       return data;
+    }
+
+    async function syncPaystack() {
+      try {
+        toast('Syncing transactions from Paystack...');
+        const res = await fetch('/api/admin/sync-paystack', { method: 'POST' });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Sync failed');
+        toast(`Paystack synced: ${data.synced} new payment(s) found (${data.totalPayments} total).`);
+        refreshAll();
+      } catch (e) { toast('Error: ' + e.message); }
     }
 
     async function grantOrRevoke(uid, email, action, plan = 'annual') {
