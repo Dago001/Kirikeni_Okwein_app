@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:url_launcher/url_launcher.dart';
@@ -54,15 +55,33 @@ class SubscriptionService extends ChangeNotifier {
     if (_started) return;
     _started = true;
     sync.addListener(_onAuthChanged);
+    _initAuthAndReturn();
+  }
+
+  /// Waits for Firebase Auth to restore any existing session on launch before
+  /// enforcing guest-free state or verifying a Paystack/Flutterwave redirect.
+  Future<void> _initAuthAndReturn() async {
+    User? current;
+    if (Cloud.ready) {
+      try {
+        current = await FirebaseAuth.instance.authStateChanges().first.timeout(const Duration(seconds: 5));
+      } catch (_) {
+        current = FirebaseAuth.instance.currentUser;
+      }
+      if (current == null && !state.subscription.isSandbox && state.subscription.active) {
+        state.setSubscription(SubscriptionStatus.free);
+        notifyListeners();
+      }
+    }
     _onAuthChanged();
     if (kIsWeb) {
-      _verifyCheckoutReturn();
+      await _verifyCheckoutReturn(current ?? sync.user);
     }
   }
 
   /// Automatically verifies a Paystack or Flutterwave payment when the gateway
-  /// redirects back to the web app after checkout.
-  Future<void> _verifyCheckoutReturn() async {
+  /// redirects back to the web app after checkout (only for a signed-in user).
+  Future<void> _verifyCheckoutReturn([User? signedInUser]) async {
     final params = Uri.base.queryParameters;
     final flwTxId = params['transaction_id'];
     final flwStatus = params['status'];
@@ -81,6 +100,12 @@ class SubscriptionService extends ChangeNotifier {
     }
     if (verifyUri == null) return;
 
+    // Never grant a subscription to a logged-out guest from a stale URL parameter.
+    if (Cloud.ready && signedInUser == null && !sync.signedIn) {
+      clearCheckoutQueryParams();
+      return;
+    }
+
     try {
       final res = await http.get(verifyUri).timeout(const Duration(seconds: 15));
       if (res.statusCode != 200) return;
@@ -98,22 +123,25 @@ class SubscriptionService extends ChangeNotifier {
 
   void _onAuthChanged() {
     if (!Cloud.ready) return;
-    final user = sync.user;
+    final user = sync.user ?? FirebaseAuth.instance.currentUser;
     final uid = user?.uid;
-    if (uid == _listeningUid) return;
-    _sub?.cancel();
-    _sub = null;
-    _listeningUid = uid;
 
     if (uid == null) {
-      // Clear cached cloud entitlement on sign-out so another user on this device
-      // does not inherit the previous account's subscription.
+      _sub?.cancel();
+      _sub = null;
+      _listeningUid = null;
+      // Guests can never hold an active cloud/gateway subscription.
       if (!state.subscription.isSandbox && state.subscription.active) {
         state.setSubscription(SubscriptionStatus.free);
       }
       notifyListeners();
       return;
     }
+
+    if (uid == _listeningUid) return;
+    _sub?.cancel();
+    _sub = null;
+    _listeningUid = uid;
 
     // Immediately verify active Paystack / Flutterwave subscription from server on sign-in
     // so paid users are never asked to pay again on reload or on a new device.
