@@ -96,7 +96,8 @@ class SubscriptionService extends ChangeNotifier {
 
   void _onAuthChanged() {
     if (!Cloud.ready) return;
-    final uid = sync.user?.uid;
+    final user = sync.user;
+    final uid = user?.uid;
     if (uid == _listeningUid) return;
     _sub?.cancel();
     _sub = null;
@@ -112,15 +113,15 @@ class SubscriptionService extends ChangeNotifier {
       return;
     }
 
+    // Immediately verify active Paystack / Flutterwave subscription from server on sign-in
+    // so paid users are never asked to pay again on reload or on a new device.
+    _checkGatewaySubscription(uid: uid, email: user?.email ?? '');
+
     _sub = _subscriptionDoc(uid).snapshots().listen(
       (snap) {
         final data = snap.data();
-        if (data == null) {
-          if (!state.subscription.isSandbox) {
-            state.setSubscription(SubscriptionStatus.free);
-          }
-        } else {
-          state.setSubscription(SubscriptionStatus.fromJson(data));
+        if (data != null) {
+          _applyIfBetterOrAuthoritative(SubscriptionStatus.fromJson(data));
         }
         error = null;
         notifyListeners();
@@ -131,19 +132,73 @@ class SubscriptionService extends ChangeNotifier {
     );
   }
 
+  /// Applies an incoming verified status if it is active (and extends or matches expiry),
+  /// without letting an empty/free Firestore doc wipe out a verified Paystack/Flutterwave payment.
+  void _applyIfBetterOrAuthoritative(SubscriptionStatus incoming, {bool allowDowngrade = false}) {
+    if (incoming.isEntitled) {
+      final cur = state.subscription;
+      if (!cur.isEntitled ||
+          cur.expiresAt == null ||
+          (incoming.expiresAt != null && incoming.expiresAt!.isAfter(cur.expiresAt!))) {
+        state.setSubscription(incoming);
+      }
+    } else if (allowDowngrade && !state.subscription.isSandbox) {
+      state.setSubscription(SubscriptionStatus.free);
+    }
+  }
+
+  /// Checks the serverless Paystack/Flutterwave status endpoint for the signed-in user.
+  Future<bool> _checkGatewaySubscription({required String uid, required String email}) async {
+    if (!kIsWeb) return state.isSubscribed;
+    if (email.isEmpty && uid.isEmpty) return state.isSubscribed;
+    try {
+      final uri = Uri.parse('${Uri.base.origin}/.netlify/functions/subscription-status').replace(queryParameters: {
+        if (email.isNotEmpty) 'email': email,
+        if (uid.isNotEmpty) 'uid': uid,
+      });
+      final res = await http.get(uri).timeout(const Duration(seconds: 15));
+      if (res.statusCode != 200) return state.isSubscribed;
+      final data = jsonDecode(res.body) as Map<String, dynamic>;
+      final status = SubscriptionStatus.fromJson(data);
+      if (status.isEntitled) {
+        _applyIfBetterOrAuthoritative(status);
+        notifyListeners();
+        return true;
+      }
+      // If cached entitlement already expired past its capture+1mo/1yr date, lock it back to free.
+      if (!state.subscription.isEntitled && state.subscription.active) {
+        state.setSubscription(SubscriptionStatus.free);
+        notifyListeners();
+      }
+      return state.isSubscribed;
+    } catch (e) {
+      debugPrint('Gateway subscription status check skipped: $e');
+      return state.isSubscribed;
+    }
+  }
+
   DocumentReference<Map<String, dynamic>> _subscriptionDoc(String uid) =>
       FirebaseFirestore.instance.collection('users').doc(uid).collection('subscription').doc('current');
 
   /// Fetches the latest server-verified subscription status for the signed-in user.
   Future<bool> refreshStatus() async {
-    if (!Cloud.ready || !sync.signedIn) return state.isSubscribed;
+    if (!sync.signedIn) return state.isSubscribed;
     busy = true;
     error = null;
     notifyListeners();
     try {
-      final snap = await _subscriptionDoc(sync.user!.uid).get();
-      final data = snap.data();
-      state.setSubscription(data == null ? SubscriptionStatus.free : SubscriptionStatus.fromJson(data));
+      final u = sync.user!;
+      if (kIsWeb) {
+        final gatewayOk = await _checkGatewaySubscription(uid: u.uid, email: u.email ?? '');
+        if (gatewayOk) return true;
+      }
+      if (Cloud.ready) {
+        final snap = await _subscriptionDoc(u.uid).get();
+        final data = snap.data();
+        if (data != null) {
+          _applyIfBetterOrAuthoritative(SubscriptionStatus.fromJson(data));
+        }
+      }
       return state.isSubscribed;
     } catch (e, st) {
       error = 'Could not refresh subscription status. Check your internet connection.';

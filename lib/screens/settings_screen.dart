@@ -101,7 +101,7 @@ class SettingsScreen extends StatelessWidget {
               color: s.isSubscribed ? AppTheme.success : context.colors.primary,
             ),
             title: Text(s.isSubscribed ? s.subscription.plan.label : 'Free plan'),
-            subtitle: Text(s.isSubscribed ? 'Full access to all lessons' : 'Lesson 1 of every topic free · Upgrade monthly or annually'),
+            subtitle: Text(s.isSubscribed ? 'Full access to all lessons' : 'Introduction lesson free · Upgrade monthly or yearly'),
             trailing: const Icon(Icons.chevron_right_rounded),
             onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const SubscriptionScreen())),
           ),

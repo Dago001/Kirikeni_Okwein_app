@@ -420,7 +420,11 @@ export function createBackendServer(options = {}) {
             const metaPlan = tx.metadata?.plan;
             const plan = metaPlan === 'monthly' || Number(tx.amount || 0) < 1000000 ? 'monthly' : 'annual';
             const paidAt = tx.paid_at ? Date.parse(tx.paid_at) : Date.now();
-            const days = plan === 'annual' ? 365 : 30;
+            const paidMs = Number.isFinite(paidAt) ? paidAt : Date.now();
+            const expDate = new Date(paidMs);
+            if (plan === 'annual') expDate.setFullYear(expDate.getFullYear() + 1);
+            else expDate.setMonth(expDate.getMonth() + 1);
+            const expiresAt = expDate.getTime();
             const beforeCount = store.db.payments.length;
             store.recordPayment({
               reference: tx.reference,
@@ -432,16 +436,19 @@ export function createBackendServer(options = {}) {
               plan,
               provider: 'paystack',
               status: 'succeeded',
-              createdAt: Number.isFinite(paidAt) ? paidAt : Date.now(),
+              createdAt: paidMs,
             });
             if (uid) {
-              store.setSubscription(uid, {
-                plan,
-                active: true,
-                expiresAt: (Number.isFinite(paidAt) ? paidAt : Date.now()) + days * 86400_000,
-                provider: 'paystack',
-                willRenew: true,
-              });
+              const curSub = store.getSubscription(uid);
+              if (!curSub.expiresAt || expiresAt > curSub.expiresAt) {
+                store.setSubscription(uid, {
+                  plan,
+                  active: expiresAt > Date.now(),
+                  expiresAt,
+                  provider: 'paystack',
+                  willRenew: false,
+                });
+              }
             }
             if (store.db.payments.length > beforeCount) synced++;
           }

@@ -50,8 +50,14 @@ export async function handler(event) {
     const metaPlan = tx.meta?.plan;
     const txRef = String(tx.tx_ref || '');
     const plan = metaPlan === 'monthly' || txRef.includes('MONTHLY') ? 'monthly' : 'annual';
-    const days = plan === 'annual' ? 365 : 30;
-    const expiresAt = Date.now() + days * 86400_000;
+    const capturedMs = tx.created_at ? Date.parse(tx.created_at) : Date.now();
+    const expDate = new Date(Number.isFinite(capturedMs) ? capturedMs : Date.now());
+    if (plan === 'annual') {
+      expDate.setFullYear(expDate.getFullYear() + 1);
+    } else {
+      expDate.setMonth(expDate.getMonth() + 1);
+    }
+    const expiresAt = expDate.getTime();
 
     return {
       statusCode: 200,
@@ -59,10 +65,10 @@ export async function handler(event) {
       body: JSON.stringify({
         verified: true,
         plan,
-        active: true,
+        active: expiresAt > Date.now(),
         expiresAt,
         provider: 'flutterwave',
-        willRenew: true,
+        willRenew: false,
         reference: txRef || String(tx.id),
         amount: Number(tx.amount || 0),
         currency: tx.currency || 'NGN',

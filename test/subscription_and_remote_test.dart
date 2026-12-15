@@ -24,6 +24,17 @@ ContentRepository _sampleContent() => ContentRepository.fromJson({
             {'id': 'alphabet_2', 'title': 'Lesson 2', 'items': ['b']},
           ],
         },
+        {
+          'id': 'greetings',
+          'title': 'Greetings',
+          'subtitle': 'Daily greetings',
+          'group': 'foundations',
+          'icon': '',
+          'color': 'FFFF9800',
+          'lessons': [
+            {'id': 'greetings_1', 'title': 'Lesson 1', 'items': ['a']},
+          ],
+        },
       ],
       'items': [
         {'id': 'a', 'topic': 'alphabet', 'type': 'letter', 'english': 'A', 'kirikeni': 'A', 'audio': 'assets/audio/a.mp3'},
@@ -44,22 +55,27 @@ void main() {
 
     final l1 = content.lesson('alphabet_1')!;
     final l2 = content.lesson('alphabet_2')!;
+    final g1 = content.lesson('greetings_1')!;
 
+    // Only the Introduction lesson (Alphabet · Lesson 1) is free for guests.
     expect(state.isLessonFree(l1), isTrue);
     expect(state.canAccessLesson(l1), isTrue);
     expect(state.isLessonFree(l2), isFalse);
     expect(state.canAccessLesson(l2), isFalse);
+    expect(state.isLessonFree(g1), isFalse);
+    expect(state.canAccessLesson(g1), isFalse);
 
-    // Activate annual subscription
+    // Activate annual subscription -> unlocks all lessons
     state.setSubscription(SubscriptionStatus(
       plan: SubscriptionPlan.annual,
       active: true,
       expiresAt: DateTime.now().add(const Duration(days: 365)),
       provider: 'paystack',
-      willRenew: true,
+      willRenew: false,
     ));
     expect(state.isSubscribed, isTrue);
     expect(state.canAccessLesson(l2), isTrue);
+    expect(state.canAccessLesson(g1), isTrue);
 
     // Persists offline across restarts
     final reloaded = AppState(prefs);

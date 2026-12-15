@@ -101,7 +101,7 @@ class ProfileTab extends StatelessWidget {
             ),
             title: Text(s.isSubscribed ? s.subscription.plan.label : 'Upgrade to Kirikeni Plus',
                 style: const TextStyle(fontWeight: FontWeight.w800)),
-            subtitle: Text(s.isSubscribed ? 'All 129 lessons unlocked' : 'Unlock Lessons 2+ across all 29 topics'),
+            subtitle: Text(s.isSubscribed ? 'All 129 lessons unlocked' : 'Introduction lesson free · Subscribe to unlock all 29 topics'),
             trailing: const Icon(Icons.chevron_right_rounded),
             onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const SubscriptionScreen())),
           ),

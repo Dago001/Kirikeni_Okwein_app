@@ -101,8 +101,9 @@ class AppState extends ChangeNotifier {
   /// True when the learner has an active Monthly or Annual subscription.
   bool get isSubscribed => subscription.isEntitled;
 
-  /// Lesson 1 of every topic is free; Lesson 2+ requires an active subscription.
-  bool isLessonFree(Lesson lesson) => lesson.index == 0;
+  /// Only the Introduction lesson (Alphabet · Lesson 1) is free for guests.
+  /// All other lessons require an active Monthly or Yearly subscription.
+  bool isLessonFree(Lesson lesson) => lesson.topicId == 'alphabet' && lesson.index == 0;
   bool canAccessLesson(Lesson lesson) => isLessonFree(lesson) || isSubscribed;
 
   double lessonsDone(Iterable<String> lessonIds) {

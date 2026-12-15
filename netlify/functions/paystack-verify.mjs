@@ -49,8 +49,14 @@ export async function handler(event) {
 
     const metaPlan = tx.metadata?.plan;
     const plan = metaPlan === 'monthly' || tx.amount < 1000000 ? 'monthly' : 'annual';
-    const days = plan === 'annual' ? 365 : 30;
-    const expiresAt = Date.now() + days * 86400_000;
+    const capturedMs = tx.paid_at ? Date.parse(tx.paid_at) : Date.now();
+    const expDate = new Date(Number.isFinite(capturedMs) ? capturedMs : Date.now());
+    if (plan === 'annual') {
+      expDate.setFullYear(expDate.getFullYear() + 1);
+    } else {
+      expDate.setMonth(expDate.getMonth() + 1);
+    }
+    const expiresAt = expDate.getTime();
 
     return {
       statusCode: 200,
@@ -58,10 +64,10 @@ export async function handler(event) {
       body: JSON.stringify({
         verified: true,
         plan,
-        active: true,
+        active: expiresAt > Date.now(),
         expiresAt,
         provider: 'paystack',
-        willRenew: true,
+        willRenew: false,
         reference: tx.reference,
         amount: tx.amount / 100,
         currency: tx.currency || 'NGN',
