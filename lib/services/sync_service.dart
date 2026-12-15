@@ -101,7 +101,11 @@ class SyncService extends ChangeNotifier {
 
   Future<void> signOut() async {
     _debounce?.cancel();
+    if (signedIn && !syncing) {
+      await syncNow().catchError((_) {});
+    }
     await FirebaseAuth.instance.signOut();
+    state.signOutLocalSession();
   }
 
   /// Sends a lightweight learner registration/progress heartbeat to the CMS backend

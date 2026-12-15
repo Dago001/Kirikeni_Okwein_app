@@ -171,7 +171,7 @@ class ProfileTab extends StatelessWidget {
     if (ok == true) {
       await sync.signOut();
       if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('You have been logged out.')));
+        Navigator.of(context).popUntil((r) => r.isFirst);
       }
     }
   }

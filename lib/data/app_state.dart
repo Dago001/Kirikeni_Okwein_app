@@ -220,6 +220,21 @@ class AppState extends ChangeNotifier {
     _commit();
   }
 
+  /// Clears the current learner's personal session data from this device on sign-out
+  /// (keeping device theme/audio settings) and returns the app to the main welcome page.
+  void signOutLocalSession() {
+    learnerName = '';
+    onboarded = false;
+    subscription = SubscriptionStatus.free;
+    xp = streak = bestStreak = lastActiveDay = answered = correctAnswers = perfectQuizzes = dailyChallengeDay = 0;
+    lastLessonId = null;
+    xpByDay.clear();
+    completedLessons.clear();
+    favourites.clear();
+    progress.clear();
+    _commit();
+  }
+
   void _set(VoidCallback f) {
     f();
     _commit();
