@@ -86,7 +86,7 @@ export async function handler(event) {
         authorization_url: data.data.authorization_url,
         access_code: data.data.access_code,
         reference: data.data.reference,
-        testMode: secretKey.startsWith('sk_test_'),
+        testMode: secretKey.startsWith('sk_test_') || secretKey.startsWith('rk_test_'),
       }),
     };
   } catch (err) {

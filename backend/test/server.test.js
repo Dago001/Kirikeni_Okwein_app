@@ -9,6 +9,7 @@ import { createBackendServer } from '../src/server.js';
 
 const ADMIN_KEY = 'test-secret-key';
 const PAYSTACK_SECRET = 'sk_test_paystack_123';
+const FLUTTERWAVE_HASH = 'flw_hash_secret_123';
 
 let server;
 let baseUrl;
@@ -20,6 +21,7 @@ test.before(async () => {
     rootDir: tmpDir,
     adminKey: ADMIN_KEY,
     paystackSecret: PAYSTACK_SECRET,
+    flutterwaveWebhookHash: FLUTTERWAVE_HASH,
   });
   server = created.server;
   await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
@@ -221,6 +223,39 @@ test('Paystack webhook verifies HMAC-SHA512 and activates user subscription', as
   assert.equal(sub.active, true);
   assert.equal(sub.plan, 'annual');
   assert.equal(sub.provider, 'paystack');
+});
+
+test('Flutterwave webhook verifies verif-hash and activates user subscription + payment ledger', async () => {
+  const payload = JSON.stringify({
+    event: 'charge.completed',
+    meta_data: { uid: 'user_flw_1', plan: 'monthly' },
+    data: {
+      status: 'successful',
+      amount: 2500,
+      currency: 'NGN',
+      tx_ref: 'FLW-TEST-REF-001',
+      customer: { email: 'flw@wakirike.org', name: 'Tamuno' },
+    },
+  });
+
+  const badRes = await fetch(`${baseUrl}/api/billing/webhooks/flutterwave`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'verif-hash': 'wrong' },
+    body: payload,
+  });
+  assert.equal(badRes.status, 401);
+
+  const okRes = await fetch(`${baseUrl}/api/billing/webhooks/flutterwave`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'verif-hash': FLUTTERWAVE_HASH },
+    body: payload,
+  });
+  assert.equal(okRes.status, 200);
+
+  const sub = await (await fetch(`${baseUrl}/api/billing/subscription/user_flw_1`)).json();
+  assert.equal(sub.active, true);
+  assert.equal(sub.plan, 'monthly');
+  assert.equal(sub.provider, 'flutterwave');
 });
 
 test('Learner sync, manual bank-transfer payment, overview analytics, and CSV exports', async () => {

@@ -264,7 +264,7 @@ class _QuizScreenState extends State<QuizScreen> {
               child: ListTile(
                 onTap: () => _select(q.options[i]),
                 contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-                leading: AudioButton(q.options[i].audio, size: 44),
+                leading: IgnorePointer(child: AudioButton(q.options[i].audio, size: 44)),
                 title: Text(_checked ? q.options[i].english : 'Recording ${i + 1}', style: const TextStyle(fontWeight: FontWeight.w700)),
                 subtitle: _checked ? null : const Text('Tap to listen and select'),
               ),
@@ -297,7 +297,12 @@ class _QuizScreenState extends State<QuizScreen> {
           const SizedBox(height: 12),
         ],
         FilledButton(
-          style: _checked ? FilledButton.styleFrom(backgroundColor: right ? AppTheme.success : AppTheme.danger) : null,
+          style: _checked
+              ? FilledButton.styleFrom(
+                  backgroundColor: right ? AppTheme.success : AppTheme.danger,
+                  foregroundColor: Colors.white,
+                )
+              : null,
           onPressed: _selected == null ? null : (_checked ? _next : _check),
           child: Text(_checked ? (_index + 1 >= widget.questions.length ? 'See results' : 'Continue') : 'Check'),
         ),

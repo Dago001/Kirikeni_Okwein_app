@@ -90,7 +90,9 @@ class PracticeTab extends StatelessWidget {
         icon: Icons.favorite_rounded,
         color: Colors.redAccent,
         title: 'Favourites',
-        subtitle: state.favourites.isEmpty ? 'Tap the heart on any word to save it here' : '${state.favourites.length} saved words',
+        subtitle: state.favourites.isEmpty
+            ? 'Tap the heart on any word to save it here'
+            : '${state.favourites.length} saved ${state.favourites.length == 1 ? 'word' : 'words'}',
         onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const FavouritesScreen())),
       ),
     ]);
