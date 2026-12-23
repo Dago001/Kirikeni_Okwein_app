@@ -21,7 +21,7 @@ class LegalScreen extends StatelessWidget {
           (
             '1. About Kirikeni Okwèin',
             'Kirikeni Okwèin is a Wakirike (Okrika) language-learning application provided by the Wakirike Development Coalition. '
-                'By using the web app (okwein.wakirike.org) or mobile apps (Android and iOS), you agree to these Terms of Use.',
+                'By using the web app (language.wakirike.org) or mobile apps (Android and iOS), you agree to these Terms of Use.',
           ),
           (
             '2. Free Access & Subscriptions',

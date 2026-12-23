@@ -140,7 +140,7 @@ class _AuthScreenState extends State<AuthScreen> {
                   const SizedBox(height: 8),
                   Text(
                     'Connect Firebase (`flutterfire configure`) to enable email sign-in, automatic progress recovery, '
-                    'and cross-device subscriptions across okwein.wakirike.org, Android, and iPhone.',
+                    'and cross-device subscriptions across language.wakirike.org, Android, and iPhone.',
                     style: TextStyle(color: context.colors.onSurfaceVariant),
                   ),
                 ]),

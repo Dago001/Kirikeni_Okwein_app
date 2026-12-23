@@ -156,7 +156,7 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
           ),
           const SizedBox(height: 18),
           _benefit(context, Icons.menu_book_rounded, 'All 29 topics & 129 lessons', 'Unlock every lesson beyond the free introduction.'),
-          _benefit(context, Icons.devices_rounded, 'One account on every device', 'Continue seamlessly across okwein.wakirike.org, Android & iPhone.'),
+          _benefit(context, Icons.devices_rounded, 'One account on every device', 'Continue seamlessly across language.wakirike.org, Android & iPhone.'),
           _benefit(context, Icons.wifi_off_rounded, 'Offline learning included', 'Study anywhere—your progress syncs automatically when online.'),
           _benefit(context, Icons.security_rounded, 'Safe if you lose your phone', 'Sign in with your email on a new device to restore everything.'),
           if (!hasActivePlan) ...[

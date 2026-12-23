@@ -6,7 +6,7 @@ import 'package:flutter/foundation.dart';
 /// Live API endpoints and public mobile SDK keys can be injected at build time via
 /// `--dart-define=...` so secrets are never committed to source control.
 class SubscriptionConfig {
-  static const webOrigin = 'https://okwein.wakirike.org';
+  static const webOrigin = 'https://language.wakirike.org';
   static const termsUrl = '$webOrigin/terms';
   static const privacyUrl = '$webOrigin/privacy';
 
