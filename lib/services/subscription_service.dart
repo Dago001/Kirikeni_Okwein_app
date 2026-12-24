@@ -97,15 +97,15 @@ class SubscriptionService extends ChangeNotifier {
     Uri? verifyUri;
     String? provider;
     if (credoRef != null && credoRef.trim().isNotEmpty) {
-      verifyUri = Uri.parse('${Uri.base.origin}/.netlify/functions/credo-verify')
+      verifyUri = Uri.parse('${Uri.base.origin}/api/billing/credo-verify')
           .replace(queryParameters: {'transRef': credoRef.trim()});
       provider = 'credo';
     } else if (flwTxId != null && flwTxId.trim().isNotEmpty && (flwStatus == null || flwStatus == 'successful' || flwStatus == 'completed')) {
-      verifyUri = Uri.parse('${Uri.base.origin}/.netlify/functions/flutterwave-verify')
+      verifyUri = Uri.parse('${Uri.base.origin}/api/billing/flutterwave-verify')
           .replace(queryParameters: {'transaction_id': flwTxId.trim()});
       provider = 'flutterwave';
     } else if (paystackRef != null && paystackRef.trim().isNotEmpty) {
-      verifyUri = Uri.parse('${Uri.base.origin}/.netlify/functions/paystack-verify')
+      verifyUri = Uri.parse('${Uri.base.origin}/api/billing/paystack-verify')
           .replace(queryParameters: {'reference': paystackRef.trim()});
       provider = 'paystack';
     }
@@ -234,7 +234,7 @@ class SubscriptionService extends ChangeNotifier {
           }
         } catch (_) {}
       }
-      final uri = Uri.parse('${Uri.base.origin}/.netlify/functions/subscription-status').replace(queryParameters: {
+      final uri = Uri.parse('${Uri.base.origin}/api/billing/subscription-status').replace(queryParameters: {
         if (email.isNotEmpty) 'email': email,
         if (uid.isNotEmpty) 'uid': uid,
         if (credoRefs.isNotEmpty) 'credoRefs': credoRefs.join(','),
@@ -321,7 +321,7 @@ class SubscriptionService extends ChangeNotifier {
         WebPaymentGateway.paystack => 'paystack-checkout',
         WebPaymentGateway.flutterwave => 'flutterwave-checkout',
       };
-      final endpoint = Uri.parse('${Uri.base.origin}/.netlify/functions/$fnName');
+      final endpoint = Uri.parse('${Uri.base.origin}/api/billing/$fnName');
       final res = await http
           .post(
             endpoint,
