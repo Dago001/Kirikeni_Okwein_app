@@ -29,7 +29,11 @@ class SyncService extends ChangeNotifier {
   bool _started = false;
 
   bool get available => Cloud.ready;
-  bool get signedIn => user != null;
+
+  /// Only accounts with a verified email count as signed in.
+  /// Unverified accounts cannot log in, sync progress, or subscribe.
+  bool get signedIn => user != null && (user!.emailVerified);
+  bool get hasPendingUnverifiedUser => user != null && !user!.emailVerified;
   bool get emailVerified => user?.emailVerified ?? false;
 
   void start() {
@@ -39,7 +43,7 @@ class SyncService extends ChangeNotifier {
       final changed = u?.uid != user?.uid;
       user = u;
       notifyListeners();
-      if (u != null && changed) {
+      if (u != null && changed && u.emailVerified) {
         _reportLearnerToBackend(u);
         syncNow();
       }
@@ -202,7 +206,9 @@ class SyncService extends ChangeNotifier {
       final cred = await call();
       if (cred.user != null) {
         user = cred.user;
-        _reportLearnerToBackend(cred.user);
+        if (cred.user!.emailVerified) {
+          _reportLearnerToBackend(cred.user);
+        }
       }
       Cloud.log(event);
       return null;

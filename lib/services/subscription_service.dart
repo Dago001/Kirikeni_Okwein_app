@@ -70,7 +70,7 @@ class SubscriptionService extends ChangeNotifier {
       } catch (_) {
         current = FirebaseAuth.instance.currentUser;
       }
-      if (current == null) {
+      if (current == null || !current.emailVerified) {
         state.setActiveAccountUid(null);
         state.setSubscription(SubscriptionStatus.free);
         notifyListeners();
@@ -160,8 +160,8 @@ class SubscriptionService extends ChangeNotifier {
 
   void _onAuthChanged() {
     if (!Cloud.ready) return;
-    final user = sync.user ?? FirebaseAuth.instance.currentUser;
-    final uid = user?.uid;
+    final user = sync.signedIn ? (sync.user ?? FirebaseAuth.instance.currentUser) : null;
+    final uid = (user != null && user.emailVerified) ? user.uid : null;
 
     if (uid == null) {
       _sub?.cancel();

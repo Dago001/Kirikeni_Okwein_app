@@ -77,17 +77,19 @@ class _AuthScreenState extends State<AuthScreen> {
       return;
     }
 
-    // Require email verification for all new accounts and whenever subscribing.
-    if (_createMode || (widget.requireVerifiedEmail && !sync.emailVerified)) {
-      if (!_createMode && !sync.emailVerified) {
-        await sync.sendEmailVerification();
+    // Strict rule: EVERY user (new or returning) must have a verified email before logging in.
+    if (!sync.emailVerified) {
+      String? sendErr;
+      if (!_createMode) {
+        sendErr = await sync.sendEmailVerification();
       }
       if (!mounted) return;
       setState(() {
         _busy = false;
         _awaitingVerification = true;
-        _isSuccessMessage = true;
-        _message = 'Verification link sent to $email. Please check your Inbox and Spam/Junk folder.';
+        _isSuccessMessage = sendErr == null;
+        _message = sendErr ??
+            'Verification link sent to $email. Open your Inbox (and Spam/Junk), click the link, then tap "I\'ve verified my email".';
       });
       return;
     }
@@ -179,8 +181,15 @@ class _AuthScreenState extends State<AuthScreen> {
   @override
   Widget build(BuildContext context) {
     final sync = context.watch<SyncService>();
-    return Scaffold(
-      appBar: AppBar(title: Text(_createMode ? 'Create account' : 'Sign in')),
+    return PopScope(
+      onPopInvokedWithResult: (didPop, _) {
+        if (didPop && _awaitingVerification && sync.hasPendingUnverifiedUser) {
+          // Never leave an unverified account signed in if the user backs out.
+          sync.signOut();
+        }
+      },
+      child: Scaffold(
+      appBar: AppBar(title: Text(_awaitingVerification ? 'Verify email' : (_createMode ? 'Create account' : 'Sign in'))),
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
@@ -342,6 +351,7 @@ class _AuthScreenState extends State<AuthScreen> {
           ),
         ),
       ),
+    ),
     );
   }
 }
