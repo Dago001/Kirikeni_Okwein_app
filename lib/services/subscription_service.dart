@@ -306,6 +306,12 @@ class SubscriptionService extends ChangeNotifier {
     if (user == null) {
       return 'Sign in first so your subscription is saved to your account.';
     }
+    if (!sync.emailVerified) {
+      final verified = await sync.checkEmailVerified();
+      if (!verified) {
+        return 'Please verify your email (${user.email}) before subscribing. Check your Inbox and Spam/Junk folder for the verification link.';
+      }
+    }
     busy = true;
     error = null;
     notifyListeners();
@@ -356,6 +362,12 @@ class SubscriptionService extends ChangeNotifier {
     }
     if (!sync.signedIn) {
       return 'Sign in first so your subscription stays linked to your account if you change phones.';
+    }
+    if (!sync.emailVerified) {
+      final verified = await sync.checkEmailVerified();
+      if (!verified) {
+        return 'Please verify your email address before subscribing. Check your Inbox and Spam/Junk folder.';
+      }
     }
     // Once `purchases_flutter` (RevenueCat) is added and store products are live in
     // Google Play Console & App Store Connect, call Purchases.logIn(sync.user!.uid)

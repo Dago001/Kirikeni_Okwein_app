@@ -12,12 +12,14 @@ import '../services/sync_service.dart';
 class AuthScreen extends StatefulWidget {
   final bool startInCreateMode;
   final bool completeOnboardingOnSuccess;
+  final bool requireVerifiedEmail;
   final String? reason;
 
   const AuthScreen({
     super.key,
     this.startInCreateMode = false,
     this.completeOnboardingOnSuccess = false,
+    this.requireVerifiedEmail = false,
     this.reason,
   });
 
@@ -29,6 +31,7 @@ class _AuthScreenState extends State<AuthScreen> {
   final _email = TextEditingController();
   final _password = TextEditingController();
   late bool _createMode = widget.startInCreateMode;
+  bool _awaitingVerification = false;
   bool _busy = false;
   bool _obscure = true;
   String? _message;
@@ -54,8 +57,6 @@ class _AuthScreenState extends State<AuthScreen> {
     }
 
     final sync = context.read<SyncService>();
-    final subs = context.read<SubscriptionService>();
-    final state = context.read<AppState>();
 
     setState(() {
       _busy = true;
@@ -76,6 +77,28 @@ class _AuthScreenState extends State<AuthScreen> {
       return;
     }
 
+    // Require email verification for all new accounts and whenever subscribing.
+    if (_createMode || (widget.requireVerifiedEmail && !sync.emailVerified)) {
+      if (!_createMode && !sync.emailVerified) {
+        await sync.sendEmailVerification();
+      }
+      if (!mounted) return;
+      setState(() {
+        _busy = false;
+        _awaitingVerification = true;
+        _isSuccessMessage = true;
+        _message = 'Verification link sent to $email. Please check your Inbox and Spam/Junk folder.';
+      });
+      return;
+    }
+
+    await _finishSignIn();
+  }
+
+  Future<void> _finishSignIn() async {
+    final sync = context.read<SyncService>();
+    final subs = context.read<SubscriptionService>();
+    final state = context.read<AppState>();
     // Pull cloud progress + verified subscription status immediately on sign-in.
     await Future.wait([sync.syncNow(), subs.refreshStatus()]);
     if (!mounted) return;
@@ -83,6 +106,51 @@ class _AuthScreenState extends State<AuthScreen> {
       state.completeOnboarding(name: state.learnerName, goal: state.dailyGoal);
     }
     Navigator.pop(context, true);
+  }
+
+  Future<void> _checkVerified() async {
+    final sync = context.read<SyncService>();
+    setState(() {
+      _busy = true;
+      _message = null;
+    });
+    final verified = await sync.checkEmailVerified();
+    if (!mounted) return;
+    if (verified) {
+      await _finishSignIn();
+      return;
+    }
+    setState(() {
+      _busy = false;
+      _isSuccessMessage = false;
+      _message = 'Not verified yet. Open the verification email (check Spam/Junk too), click the link, then tap again.';
+    });
+  }
+
+  Future<void> _resendVerification() async {
+    final sync = context.read<SyncService>();
+    setState(() {
+      _busy = true;
+      _message = null;
+    });
+    final err = await sync.sendEmailVerification();
+    if (!mounted) return;
+    setState(() {
+      _busy = false;
+      _isSuccessMessage = err == null;
+      _message = err ?? 'Verification email resent! Check your Inbox and Spam/Junk folder.';
+    });
+  }
+
+  Future<void> _useDifferentEmail() async {
+    setState(() => _busy = true);
+    await context.read<SyncService>().signOut();
+    if (!mounted) return;
+    setState(() {
+      _busy = false;
+      _awaitingVerification = false;
+      _message = null;
+    });
   }
 
   Future<void> _resetPassword() async {
@@ -94,11 +162,17 @@ class _AuthScreenState extends State<AuthScreen> {
       });
       return;
     }
+    setState(() {
+      _busy = true;
+      _message = null;
+    });
     final error = await context.read<SyncService>().resetPassword(email);
     if (!mounted) return;
     setState(() {
+      _busy = false;
       _isSuccessMessage = error == null;
-      _message = error ?? 'Password reset email sent. Check your inbox.';
+      _message = error ??
+          'If an account exists for $email, a password reset link has been sent. Check your Inbox and Spam/Junk folder (or tap "Create a new account" if you haven\'t registered yet).';
     });
   }
 
@@ -143,6 +217,58 @@ class _AuthScreenState extends State<AuthScreen> {
                     'and cross-device subscriptions across language.wakirike.org, Android, and iPhone.',
                     style: TextStyle(color: context.colors.onSurfaceVariant),
                   ),
+                ]),
+              ),
+            )
+          else if (_awaitingVerification)
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(20),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                  Row(children: [
+                    CircleAvatar(
+                      backgroundColor: context.colors.primary.withValues(alpha: .14),
+                      child: Icon(Icons.mark_email_unread_rounded, color: context.colors.primary),
+                    ),
+                    const SizedBox(width: 12),
+                    const Expanded(
+                      child: Text('Verify your email address', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 17)),
+                    ),
+                  ]),
+                  const SizedBox(height: 12),
+                  Text(
+                    'We sent a verification link to ${sync.user?.email ?? _email.text.trim()}.\n\n'
+                    '1. Open your email Inbox (and check Spam / Junk).\n'
+                    '2. Click the verification link from Kirikeni Okwèin.\n'
+                    '3. Come back here and tap "I\'ve verified my email".',
+                    style: TextStyle(color: context.colors.onSurfaceVariant, height: 1.45),
+                  ),
+                  if (_message != null) ...[
+                    const SizedBox(height: 12),
+                    Text(
+                      _message!,
+                      style: TextStyle(color: _isSuccessMessage ? AppTheme.success : AppTheme.danger, fontWeight: FontWeight.w600),
+                    ),
+                  ],
+                  const SizedBox(height: 16),
+                  FilledButton.icon(
+                    onPressed: _busy ? null : _checkVerified,
+                    icon: const Icon(Icons.verified_rounded),
+                    label: _busy
+                        ? const SizedBox.square(dimension: 20, child: CircularProgressIndicator(strokeWidth: 2.5))
+                        : const Text("I've verified my email"),
+                  ),
+                  const SizedBox(height: 8),
+                  Wrap(alignment: WrapAlignment.spaceBetween, children: [
+                    TextButton(
+                      onPressed: _busy ? null : _resendVerification,
+                      child: const Text('Resend verification email'),
+                    ),
+                    TextButton(
+                      onPressed: _busy ? null : _useDifferentEmail,
+                      child: const Text('Use a different email'),
+                    ),
+                  ]),
                 ]),
               ),
             )

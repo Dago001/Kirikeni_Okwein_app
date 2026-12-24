@@ -45,20 +45,35 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
     final sync = context.read<SyncService>();
     final subs = context.read<SubscriptionService>();
 
-    // Always link an account before live payment so a lost phone never loses access.
+    // Always link an account with a verified email before live payment so a lost phone never loses access.
     if (sync.available && !sync.signedIn) {
       final signedIn = await Navigator.push<bool>(
         context,
         MaterialPageRoute(
           builder: (_) => const AuthScreen(
             startInCreateMode: true,
-            reason: 'Create an account or sign in first so your subscription stays linked to you across all devices.',
+            requireVerifiedEmail: true,
+            reason: 'Create an account and verify your email so your subscription stays linked to a real email across all devices.',
           ),
         ),
       );
       if (signedIn != true || !mounted) return;
       if (subs.isSubscribed) {
         Navigator.pop(context, true);
+        return;
+      }
+    }
+
+    if (sync.available && sync.signedIn && !sync.emailVerified) {
+      final verified = await sync.checkEmailVerified();
+      if (!mounted) return;
+      if (!verified) {
+        final err = await sync.sendEmailVerification();
+        if (!mounted) return;
+        setState(() {
+          _statusMessage = err ??
+              'Please verify ${sync.user?.email} first. We sent a verification link—check your Inbox and Spam/Junk folder, then tap "I\'ve verified".';
+        });
         return;
       }
     }
@@ -196,6 +211,54 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
               selected: _selected == SubscriptionPlan.monthly,
               onTap: () => setState(() => _selected = SubscriptionPlan.monthly),
             ),
+            if (sync.available && sync.signedIn && !sync.emailVerified) ...[
+              const SizedBox(height: 12),
+              Card(
+                color: AppTheme.amber.withValues(alpha: .14),
+                child: Padding(
+                  padding: const EdgeInsets.all(14),
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    const Row(children: [
+                      Icon(Icons.mark_email_unread_rounded, color: AppTheme.amber),
+                      SizedBox(width: 8),
+                      Expanded(
+                        child: Text('Email verification required', style: TextStyle(fontWeight: FontWeight.w800)),
+                      ),
+                    ]),
+                    const SizedBox(height: 6),
+                    Text(
+                      'Verify ${sync.user?.email} before subscribing so you can always recover your account and receive payment receipts. Check your Inbox and Spam/Junk folder.',
+                      style: TextStyle(fontSize: 13, color: context.colors.onSurfaceVariant),
+                    ),
+                    const SizedBox(height: 10),
+                    Wrap(spacing: 8, runSpacing: 8, children: [
+                      FilledButton.tonal(
+                        onPressed: subs.busy
+                            ? null
+                            : () async {
+                                final ok = await sync.checkEmailVerified();
+                                if (!mounted) return;
+                                setState(() => _statusMessage = ok
+                                    ? 'Email verified! You can now complete your subscription.'
+                                    : 'Not verified yet—click the link in your email (check Spam/Junk) and try again.');
+                              },
+                        child: const Text("I've verified"),
+                      ),
+                      TextButton(
+                        onPressed: subs.busy
+                            ? null
+                            : () async {
+                                final err = await sync.sendEmailVerification();
+                                if (!mounted) return;
+                                setState(() => _statusMessage = err ?? 'Verification email sent! Check Inbox & Spam/Junk.');
+                              },
+                        child: const Text('Resend link'),
+                      ),
+                    ]),
+                  ]),
+                ),
+              ),
+            ],
             if (_statusMessage != null) ...[
               const SizedBox(height: 12),
               Text(_statusMessage!, style: TextStyle(color: context.colors.primary, fontWeight: FontWeight.w600)),

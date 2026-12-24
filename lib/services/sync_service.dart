@@ -30,6 +30,7 @@ class SyncService extends ChangeNotifier {
 
   bool get available => Cloud.ready;
   bool get signedIn => user != null;
+  bool get emailVerified => user?.emailVerified ?? false;
 
   void start() {
     if (!available || _started) return;
@@ -88,14 +89,70 @@ class SyncService extends ChangeNotifier {
   Future<String?> signIn(String email, String password) =>
       _auth(() => FirebaseAuth.instance.signInWithEmailAndPassword(email: email.trim(), password: password), 'login');
 
-  Future<String?> createAccount(String email, String password) =>
-      _auth(() => FirebaseAuth.instance.createUserWithEmailAndPassword(email: email.trim(), password: password), 'sign_up');
+  Future<String?> createAccount(String email, String password) async {
+    final err = await _auth(
+      () => FirebaseAuth.instance.createUserWithEmailAndPassword(email: email.trim(), password: password),
+      'sign_up',
+    );
+    if (err != null) return err;
+    await sendEmailVerification();
+    return null;
+  }
 
-  Future<String?> resetPassword(String email) async {
+  Future<String?> sendEmailVerification() async {
+    final u = user ?? (Cloud.ready ? FirebaseAuth.instance.currentUser : null);
+    if (u == null) return 'Sign in first to verify your email.';
+    if (u.emailVerified) return null;
     try {
-      await FirebaseAuth.instance.sendPasswordResetEmail(email: email.trim());
+      await u.sendEmailVerification(ActionCodeSettings(url: SubscriptionConfig.webOrigin));
       return null;
     } on FirebaseAuthException catch (e) {
+      if (e.code == 'too-many-requests') {
+        return 'Verification email was just sent. Please wait a minute and check your Inbox and Spam/Junk folder.';
+      }
+      // Retry without ActionCodeSettings in case domain isn't allow-listed in a dev build.
+      try {
+        await u.sendEmailVerification();
+        return null;
+      } on FirebaseAuthException catch (e2) {
+        return _message(e2);
+      }
+    } catch (_) {
+      return 'Could not send verification email. Check your internet connection and try again.';
+    }
+  }
+
+  /// Reloads the Firebase user profile from the server to check if they clicked the verification link.
+  Future<bool> checkEmailVerified() async {
+    final u = user ?? (Cloud.ready ? FirebaseAuth.instance.currentUser : null);
+    if (u == null) return false;
+    try {
+      await u.reload();
+      user = FirebaseAuth.instance.currentUser;
+      notifyListeners();
+      return user?.emailVerified ?? false;
+    } catch (_) {
+      return user?.emailVerified ?? false;
+    }
+  }
+
+  Future<String?> resetPassword(String email) async {
+    final trimmed = email.trim();
+    try {
+      await FirebaseAuth.instance.sendPasswordResetEmail(
+        email: trimmed,
+        actionCodeSettings: ActionCodeSettings(url: SubscriptionConfig.webOrigin),
+      );
+      return null;
+    } on FirebaseAuthException catch (e) {
+      if (e.code == 'invalid-continue-uri' || e.code == 'unauthorized-continue-uri') {
+        try {
+          await FirebaseAuth.instance.sendPasswordResetEmail(email: trimmed);
+          return null;
+        } on FirebaseAuthException catch (e2) {
+          return _message(e2);
+        }
+      }
       return _message(e);
     }
   }
