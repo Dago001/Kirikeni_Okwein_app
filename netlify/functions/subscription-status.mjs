@@ -111,6 +111,75 @@ export async function handler(event) {
     }
   }
 
+  // 3. Check Credo transactions (verified individually by saved transRef/reference)
+  const credoKey = String(process.env.CREDO_SECRET_KEY || '').trim();
+  const credoRefsRaw = String(event.queryStringParameters?.credoRefs || '').trim();
+  if (credoKey && credoRefsRaw) {
+    const credoBase = process.env.CREDO_BASE_URL
+      ? process.env.CREDO_BASE_URL.replace(/\/+$/, '')
+      : credoKey.startsWith('0PRI') || credoKey.startsWith('0PUB')
+        ? 'https://api.credodemo.com'
+        : 'https://api.credocentral.com';
+    const refs = credoRefsRaw
+      .split(',')
+      .map((r) => r.trim())
+      .filter(Boolean)
+      .slice(-10);
+    for (const ref of refs) {
+      try {
+        const res = await fetch(`${credoBase}/transaction/${encodeURIComponent(ref)}/verify`, {
+          headers: { Authorization: credoKey, 'Content-Type': 'application/json' },
+        });
+        const payload = await res.json();
+        const tx = payload?.data;
+        if (!res.ok || !tx) continue;
+        const succeeded =
+          tx.status === 0 ||
+          String(tx.status).toLowerCase() === 'successful' ||
+          String(tx.status).toLowerCase() === 'success';
+        if (!succeeded) continue;
+
+        const txEmail = String(
+          tx.metadata?.email || tx.customer?.customerEmail || tx.customer?.email || tx.customerEmail || '',
+        )
+          .trim()
+          .toLowerCase();
+        const txUid = String(tx.metadata?.uid || '').trim();
+        if ((uid && txUid && txUid !== uid) || (email && txEmail && txEmail !== email)) {
+          continue;
+        }
+
+        const combinedRef = `${tx.businessRef || ''} ${tx.transRef || ''} ${ref}`.toUpperCase();
+        const metaPlan = tx.metadata?.plan;
+        const rawAmount = Number(tx.transAmount ?? tx.debitedAmount ?? 0);
+        const plan =
+          metaPlan === 'annual' ||
+          combinedRef.includes('ANNUAL') ||
+          rawAmount >= 1000000 ||
+          (rawAmount >= 10000 && rawAmount < 100000)
+            ? 'annual'
+            : 'monthly';
+        const capturedAt = tx.transactionDate ? Date.parse(tx.transactionDate) : now;
+        const paidAtMs = Number.isFinite(capturedAt) ? capturedAt : now;
+        const expiresAt = computeExpiryFromCapture(paidAtMs, plan);
+
+        if (!best || expiresAt > best.expiresAt) {
+          best = {
+            plan,
+            active: expiresAt > now,
+            paidAt: paidAtMs,
+            expiresAt,
+            provider: 'credo',
+            willRenew: false,
+            reference: tx.transRef || ref,
+          };
+        }
+      } catch {
+        // Ignore transient error for this reference
+      }
+    }
+  }
+
   if (!best || !best.active) {
     return {
       statusCode: 200,

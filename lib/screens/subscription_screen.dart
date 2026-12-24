@@ -24,7 +24,7 @@ class SubscriptionScreen extends StatefulWidget {
 
 class _SubscriptionScreenState extends State<SubscriptionScreen> {
   SubscriptionPlan _selected = SubscriptionPlan.annual;
-  WebPaymentGateway _gateway = WebPaymentGateway.paystack;
+  WebPaymentGateway _gateway = WebPaymentGateway.credo;
   String? _statusMessage;
 
   String _priceFor(SubscriptionPlan plan) {
@@ -166,6 +166,7 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
               const SizedBox(height: 8),
               SegmentedButton<WebPaymentGateway>(
                 segments: const [
+                  ButtonSegment(value: WebPaymentGateway.credo, label: Text('Credo (₦)')),
                   ButtonSegment(value: WebPaymentGateway.paystack, label: Text('Paystack (₦)')),
                   ButtonSegment(value: WebPaymentGateway.flutterwave, label: Text('Flutterwave (₦)')),
                 ],

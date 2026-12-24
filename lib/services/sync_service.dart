@@ -72,7 +72,7 @@ class SyncService extends ChangeNotifier {
         'state': jsonEncode(state.progressJson()),
         'updatedAt': FieldValue.serverTimestamp(),
         'platform': kIsWeb ? 'web' : defaultTargetPlatform.name,
-      });
+      }, SetOptions(merge: true));
       _reportLearnerToBackend();
       lastSynced = DateTime.now();
     } catch (e, st) {

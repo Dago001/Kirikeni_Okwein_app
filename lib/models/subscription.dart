@@ -55,6 +55,7 @@ class SubscriptionStatus {
   bool get isSandbox => provider == 'sandbox';
 
   String get providerLabel => switch (provider) {
+        'credo' => 'Credo (Web)',
         'paystack' => 'Paystack (Web)',
         'flutterwave' => 'Flutterwave (Web)',
         'stripe' => 'Stripe (Web)',

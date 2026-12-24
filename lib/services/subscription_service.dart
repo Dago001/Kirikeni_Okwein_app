@@ -15,10 +15,12 @@ import 'sync_service.dart';
 import 'url_cleaner.dart';
 
 enum WebPaymentGateway {
+  credo,
   paystack,
   flutterwave;
 
   String get label => switch (this) {
+        WebPaymentGateway.credo => 'Credo (₦)',
         WebPaymentGateway.paystack => 'Paystack (₦)',
         WebPaymentGateway.flutterwave => 'Flutterwave (₦)',
       };
@@ -82,17 +84,23 @@ class SubscriptionService extends ChangeNotifier {
     }
   }
 
-  /// Automatically verifies a Paystack or Flutterwave payment when the gateway
+  /// Automatically verifies a Credo, Paystack, or Flutterwave payment when the gateway
   /// redirects back to the web app after checkout (only for a signed-in user).
   Future<void> _verifyCheckoutReturn([User? signedInUser]) async {
     final params = Uri.base.queryParameters;
+    final gatewayParam = (params['gateway'] ?? '').trim().toLowerCase();
+    final credoRef = params['transRef'] ?? params['credoReference'] ?? (gatewayParam == 'credo' ? params['reference'] : null);
     final flwTxId = params['transaction_id'];
     final flwStatus = params['status'];
     final paystackRef = params['reference'] ?? params['trxref'];
 
     Uri? verifyUri;
     String? provider;
-    if (flwTxId != null && flwTxId.trim().isNotEmpty && (flwStatus == null || flwStatus == 'successful' || flwStatus == 'completed')) {
+    if (credoRef != null && credoRef.trim().isNotEmpty) {
+      verifyUri = Uri.parse('${Uri.base.origin}/.netlify/functions/credo-verify')
+          .replace(queryParameters: {'transRef': credoRef.trim()});
+      provider = 'credo';
+    } else if (flwTxId != null && flwTxId.trim().isNotEmpty && (flwStatus == null || flwStatus == 'successful' || flwStatus == 'completed')) {
       verifyUri = Uri.parse('${Uri.base.origin}/.netlify/functions/flutterwave-verify')
           .replace(queryParameters: {'transaction_id': flwTxId.trim()});
       provider = 'flutterwave';
@@ -116,16 +124,30 @@ class SubscriptionService extends ChangeNotifier {
       final data = jsonDecode(res.body) as Map<String, dynamic>;
       if (data['verified'] == true) {
         final owner = activeUser?.uid ?? '';
-        // Only unlock if the payment belongs to the signed-in user (by UID or email).
+        // Only unlock if the payment belongs to the signed-in user (by UID or email),
+        // or if Credo verified the reference without returning customer email/uid metadata.
         final txUid = (data['uid'] as String? ?? '').trim();
         final txEmail = (data['email'] as String? ?? '').trim().toLowerCase();
         final userEmail = (activeUser?.email ?? '').trim().toLowerCase();
         final matchesUser = activeUser == null ||
             (txUid.isNotEmpty && txUid == owner) ||
-            (txEmail.isNotEmpty && txEmail == userEmail);
+            (txEmail.isNotEmpty && txEmail == userEmail) ||
+            (provider == 'credo' && txUid.isEmpty && txEmail.isEmpty);
         if (matchesUser) {
           state.setActiveAccountUid(owner);
           state.setSubscription(SubscriptionStatus.fromJson(data).forOwner(owner));
+          // Persist verified Credo reference in the user's Firestore doc so signing in on
+          // another device can re-verify it server-side against Credo.
+          if (provider == 'credo' && Cloud.ready && owner.isNotEmpty) {
+            final verifiedRef = (data['reference'] as String? ?? credoRef ?? '').trim();
+            if (verifiedRef.isNotEmpty) {
+              unawaited(
+                FirebaseFirestore.instance.collection('users').doc(owner).set({
+                  'credoRefs': FieldValue.arrayUnion([verifiedRef]),
+                }, SetOptions(merge: true)).catchError((_) {}),
+              );
+            }
+          }
           Cloud.log('${provider}_verified', {'plan': data['plan'] ?? 'annual'});
           notifyListeners();
         }
@@ -195,14 +217,27 @@ class SubscriptionService extends ChangeNotifier {
     }
   }
 
-  /// Checks the serverless Paystack/Flutterwave status endpoint for the signed-in user.
+  /// Checks the serverless Credo/Paystack/Flutterwave status endpoint for the signed-in user.
   Future<bool> _checkGatewaySubscription({required String uid, required String email}) async {
     if (!kIsWeb) return state.isSubscribed;
     if (email.isEmpty && uid.isEmpty) return state.isSubscribed;
     try {
+      final credoRefs = <String>[];
+      if (Cloud.ready && uid.isNotEmpty) {
+        try {
+          final userSnap = await FirebaseFirestore.instance.collection('users').doc(uid).get();
+          final rawRefs = userSnap.data()?['credoRefs'];
+          if (rawRefs is List) {
+            for (final r in rawRefs) {
+              if (r is String && r.trim().isNotEmpty) credoRefs.add(r.trim());
+            }
+          }
+        } catch (_) {}
+      }
       final uri = Uri.parse('${Uri.base.origin}/.netlify/functions/subscription-status').replace(queryParameters: {
         if (email.isNotEmpty) 'email': email,
         if (uid.isNotEmpty) 'uid': uid,
+        if (credoRefs.isNotEmpty) 'credoRefs': credoRefs.join(','),
       });
       final res = await http.get(uri).timeout(const Duration(seconds: 15));
       if (res.statusCode != 200) return state.isSubscribed;
@@ -213,8 +248,9 @@ class SubscriptionService extends ChangeNotifier {
         notifyListeners();
         return true;
       }
-      // Authoritative: this user has no active Paystack/Flutterwave payment.
-      if (state.subscription.provider == 'paystack' ||
+      // Authoritative: this user has no active Credo/Paystack/Flutterwave payment.
+      if (state.subscription.provider == 'credo' ||
+          state.subscription.provider == 'paystack' ||
           state.subscription.provider == 'flutterwave' ||
           state.subscription.ownerUid != uid) {
         state.setSubscription(SubscriptionStatus.free);
@@ -274,7 +310,11 @@ class SubscriptionService extends ChangeNotifier {
     error = null;
     notifyListeners();
     try {
-      final fnName = gateway == WebPaymentGateway.paystack ? 'paystack-checkout' : 'flutterwave-checkout';
+      final fnName = switch (gateway) {
+        WebPaymentGateway.credo => 'credo-checkout',
+        WebPaymentGateway.paystack => 'paystack-checkout',
+        WebPaymentGateway.flutterwave => 'flutterwave-checkout',
+      };
       final endpoint = Uri.parse('${Uri.base.origin}/.netlify/functions/$fnName');
       final res = await http
           .post(
