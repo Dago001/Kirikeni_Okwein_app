@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -115,6 +116,23 @@ class _KirikeniAppState extends State<KirikeniApp> {
           theme: AppTheme.light(),
           darkTheme: AppTheme.dark(),
           themeMode: state.themeMode,
+          builder: (context, child) {
+            if (!kIsWeb || child == null) return child ?? const SizedBox.shrink();
+            return LayoutBuilder(
+              builder: (context, constraints) {
+                if (constraints.maxWidth <= 980) return child;
+                return ColoredBox(
+                  color: Theme.of(context).scaffoldBackgroundColor,
+                  child: Center(
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 980),
+                      child: child,
+                    ),
+                  ),
+                );
+              },
+            );
+          },
           home: state.onboarded ? const ShellScreen() : const OnboardingScreen(),
         ),
       ),
