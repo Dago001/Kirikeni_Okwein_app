@@ -27,6 +27,14 @@ jobs:
       - name: Build Flutter Web (release)
         run: flutter build web --release
 
+      - name: Ensure Cloudflare Pages project exists
+        uses: cloudflare/wrangler-action@v3
+        continue-on-error: true
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages project create kirikeni-okwein --production-branch=main
+
       - name: Deploy to Cloudflare Pages (with Functions)
         uses: cloudflare/wrangler-action@v3
         with:
